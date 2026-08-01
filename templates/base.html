@@ -64,12 +64,42 @@
         }
 
         .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
             font-family: 'Cormorant Garamond', serif;
             font-size: 1.4rem;
             font-weight: 700;
             color: var(--card-text);
             text-decoration: none;
             letter-spacing: -0.01em;
+        }
+
+        .nav-logo img {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .nav-logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .nav-logo-text h1 {
+            font-size: 1.4rem;
+            margin: 0;
+        }
+
+        .nav-subtitle {
+            font-style: normal;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.55rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--card-text);
+            opacity: 0.7;
         }
 
         .nav-links {
@@ -467,7 +497,13 @@
 
     <!-- Navigation -->
     <nav class="main-nav" id="mainNav">
-        <a href="{% url 'home' %}" class="nav-logo"><img width="50" height ="50" src="{% static 'images/logo.jpeg' %}" alt="Logo" data-title="Logo" data-category="Logo" data-description="PRIFA"><h1>PRIFA</h1><em clas="nav-subtitle">Regd. with Govt.of N.C.T.of Delhi</em></h1></a>
+        <a href="{% url 'home' %}" class="nav-logo">
+            <img width="50" height="50" src="{% static 'images/logo.jpeg' %}" alt="Logo">
+            <span class="nav-logo-text">
+                <h1>PRIFA</h1>
+                <em class="nav-subtitle">Regd. with Govt. of N.C.T. of Delhi</em>
+            </span>
+        </a>
         <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
 
         <ul class="nav-links" id="navLinks">

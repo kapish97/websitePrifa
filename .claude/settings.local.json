@@ -16,7 +16,10 @@
       "Bash(git config *)",
       "Bash(cmdkey /list)",
       "Bash(curl *)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(netstat -ano)",
+      "Bash(powershell -Command \"Get-Process -Id 12244 | Select-Object Id, ProcessName, StartTime, Path\")",
+      "Bash(powershell -Command \"Stop-Process -Id 12244 -Force\")"
     ]
   }
 }
