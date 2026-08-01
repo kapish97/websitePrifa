@@ -45,6 +45,10 @@ class Course(models.Model):
     def __str__(self):
         return self.title
 
+    @property
+    def syllabus_list(self):
+        return [line.strip() for line in self.syllabus.splitlines() if line.strip()]
+
 
 class GalleryImage(models.Model):
     CATEGORY_CHOICES = [

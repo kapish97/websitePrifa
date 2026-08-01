@@ -275,7 +275,7 @@
         <div class="course-detail-body">
             <div class="course-detail-header">
                 <h3 class="course-detail-title">{{ course.title }}</h3>
-                <span class="course-detail-price">${{ course.price }}</span>
+                <span class="course-detail-price">₹{{ course.price }}</span>
             </div>
             <div class="course-detail-meta">
                 <span>{{ course.duration_weeks }} Weeks</span>
@@ -286,16 +286,9 @@
             <div class="course-detail-syllabus">
                 <h4>What You'll Learn</h4>
                 <ul>
-                    <ul>
-                        {% for line in course.syllabus_list %}
-                            <li>{{ line }}</li>
-                        {% endfor %}
-                    </ul>
-                    {% comment %} {% for line in course.syllabus %}
-                    {% if line %}
-                    <li>{{ line }}</li>
-                    {% endif %}
-                    {% endfor %} {% endcomment %}
+                    {% for line in course.syllabus_list %}
+                        <li>{{ line }}</li>
+                    {% endfor %}
                 </ul>
             </div>
             {% endif %}
@@ -314,7 +307,7 @@
         <div class="course-detail-body">
             <div class="course-detail-header">
                 <h3 class="course-detail-title">Oil Painting Fundamentals</h3>
-                <span class="course-detail-price">$299</span>
+                <span class="course-detail-price">₹299</span>
             </div>
             <div class="course-detail-meta">
                 <span>12 Weeks</span>
@@ -345,7 +338,7 @@
         <div class="course-detail-body">
             <div class="course-detail-header">
                 <h3 class="course-detail-title">Watercolor Landscapes</h3>
-                <span class="course-detail-price">$249</span>
+                <span class="course-detail-price">₹249</span>
             </div>
             <div class="course-detail-meta">
                 <span>8 Weeks</span>
@@ -376,7 +369,7 @@
         <div class="course-detail-body">
             <div class="course-detail-header">
                 <h3 class="course-detail-title">Pencil Drawing Masterclass</h3>
-                <span class="course-detail-price">$199</span>
+                <span class="course-detail-price">₹199</span>
             </div>
             <div class="course-detail-meta">
                 <span>10 Weeks</span>
