@@ -1,0 +1,75 @@
+{% extends 'main/admin/base_admin.html' %}
+
+{% block admin_title %}Contact Information{% endblock %}
+{% block page_title %}Contact Information{% endblock %}
+
+{% block admin_content %}
+<div class="content-card">
+    <div class="content-card-header">
+        <h2>Edit Contact Details</h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone" value="{{ contact_info.phone|default:'' }}" placeholder="+91 1234567890">
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" value="{{ contact_info.email|default:'' }}" placeholder="info@artacademy.com">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>WhatsApp Number (with country code)</label>
+            <input type="text" name="whatsapp_number" value="{{ contact_info.whatsapp_number|default:'' }}" placeholder="911234567890">
+            <small style="color: rgba(44,24,16,0.5); font-size: 0.8rem;">This number will be used for the WhatsApp floating button on the website.</small>
+        </div>
+
+        <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" rows="3" placeholder="Your academy address">{{ contact_info.address|default:'' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Instagram URL</label>
+                <input type="url" name="instagram" value="{{ contact_info.instagram|default:'' }}" placeholder="https://instagram.com/yourhandle">
+            </div>
+            <div class="form-group">
+                <label>YouTube URL</label>
+                <input type="url" name="youtube" value="{{ contact_info.youtube|default:'' }}" placeholder="https://youtube.com/yourchannel">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Pinterest URL</label>
+            <input type="url" name="pinterest" value="{{ contact_info.pinterest|default:'' }}" placeholder="https://pinterest.com/yourhandle">
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
+            <button type="submit" class="btn-sm btn-success">Save Contact Information</button>
+        </div>
+    </form>
+</div>
+
+<div class="content-card" style="margin-top: 2rem;">
+    <div class="content-card-header">
+        <h2>Email Settings</h2>
+    </div>
+    <p style="color: rgba(44,24,16,0.7); font-size: 0.9rem; line-height: 1.6;">
+        To receive lead notifications via email, configure these environment variables on your server:
+    </p>
+    <div style="background: #f8f6f3; border-radius: 12px; padding: 1.5rem; margin-top: 1rem; font-family: monospace; font-size: 0.85rem; line-height: 1.8;">
+        <p><strong>EMAIL_HOST_USER</strong>Prstudio729@gmail.com</p>
+        <p><strong>EMAIL_HOST_PASSWORD</strong>#prstudio729</p>
+        <p><strong>ADMIN_EMAIL</strong>Prstudio729@gmail.com</p>
+        <p><strong>DEFAULT_FROM_EMAIL</strong>Prstudio729@gmail.com</p>
+    </div>
+    <p style="color: rgba(44,24,16,0.6); font-size: 0.8rem; margin-top: 1rem;">
+        For Gmail: Use an <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color: #6A4A3C;">App Password</a> instead of your regular password.
+    </p>
+</div>
+{% endblock %}

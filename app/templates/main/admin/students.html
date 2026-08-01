@@ -1,0 +1,164 @@
+{% extends 'main/admin/base_admin.html' %}
+
+{% block admin_title %}Students of the Month{% endblock %}
+{% block page_title %}Students of the Month{% endblock %}
+
+{% block admin_content %}
+<div class="content-card">
+    <div class="content-card-header">
+        <h2>Student Records</h2>
+        <button class="btn-sm btn-success" onclick="openModal('addModal')">+ Add Student</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Student Name</th>
+                <th>Course</th>
+                <th>Month</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>
+                    {% if student.image %}
+                    <img src="{{ student.image.url }}" alt="" class="thumbnail" style="border-radius: 50%;">
+                    {% else %}
+                    <div class="thumbnail" style="border-radius: 50%; background: rgba(44,24,16,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: rgba(44,24,16,0.4);">No Image</div>
+                    {% endif %}
+                </td>
+                <td><strong>{{ student.student_name }}</strong></td>
+                <td>{{ student.course }}</td>
+                <td>{{ student.month|date:"F Y" }}</td>
+                <td>
+                    {% if student.is_active %}
+                    <span class="badge badge-active">Active</span>
+                    {% else %}
+                    <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="action-btn edit" onclick="editStudent({{ student.id }}, '{{ student.student_name|escapejs }}', '{{ student.course|escapejs }}', '{{ student.achievement|escapejs }}', '{{ student.month|date:'Y-m-d' }}', {{ student.is_active|yesno:'true,false' }})">Edit</button>
+                        <form method="post" style="display: inline;" onsubmit="return confirm('Delete this record?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="student_id" value="{{ student.id }}">
+                            <button type="submit" class="action-btn delete">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: rgba(44,24,16,0.5); padding: 3rem;">
+                    <p>No student records yet.</p>
+                    <button class="btn-sm btn-success" style="margin-top: 1rem;" onclick="openModal('addModal')">Add First Student</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Student of the Month</h3>
+            <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" name="student_name" required>
+            </div>
+            <div class="form-group">
+                <label>Course</label>
+                <input type="text" name="course" required placeholder="e.g., Oil Painting Fundamentals">
+            </div>
+            <div class="form-group">
+                <label>Achievement / Quote</label>
+                <textarea name="achievement" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Month</label>
+                <input type="date" name="month" required>
+            </div>
+            <div class="form-group">
+                <label>Student Image</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_active" id="add_is_active" checked>
+                <label for="add_is_active" style="margin: 0;">Active (display on homepage)</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('addModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Add Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Student Record</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="student_id" id="editStudentId">
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" name="student_name" id="editStudentName" required>
+            </div>
+            <div class="form-group">
+                <label>Course</label>
+                <input type="text" name="course" id="editCourse" required>
+            </div>
+            <div class="form-group">
+                <label>Achievement / Quote</label>
+                <textarea name="achievement" id="editAchievement" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Month</label>
+                <input type="date" name="month" id="editMonth" required>
+            </div>
+            <div class="form-group">
+                <label>Image (leave empty to keep current)</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_active" id="editIsActive">
+                <label for="editIsActive" style="margin: 0;">Active</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editStudent(id, name, course, achievement, month, isActive) {
+        document.getElementById('editStudentId').value = id;
+        document.getElementById('editStudentName').value = name;
+        document.getElementById('editCourse').value = course;
+        document.getElementById('editAchievement').value = achievement;
+        document.getElementById('editMonth').value = month;
+        document.getElementById('editIsActive').checked = isActive;
+        openModal('editModal');
+    }
+</script>
+{% endblock %}

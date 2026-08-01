@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses — Realistic Art Academy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .courses-hero {
+        min-height: 40vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, #5A3A2C 100%);
+        color: var(--text-primary);
+        text-align: center;
+        padding: 8rem 4vw 3rem;
+    }
+
+    .courses-hero h1 {
+        font-size: clamp(2.5rem, 5vw, 3.5rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .courses-hero p {
+        color: var(--text-secondary);
+        font-size: 1.05rem;
+        max-width: 600px;
+    }
+
+    .courses-filters {
+        padding: 2rem 4vw;
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.6rem 1.5rem;
+        background: transparent;
+        border: 1.5px solid rgba(44, 24, 16, 0.2);
+        border-radius: 999px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--card-text);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--bg-secondary);
+        border-color: var(--bg-secondary);
+        color: var(--text-primary);
+    }
+
+    .courses-main {
+        padding: 2rem 4vw 5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .course-detail-card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28);
+        margin-bottom: 2rem;
+        display: flex;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .course-detail-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 25px 60px rgba(60, 40, 20, 0.35);
+    }
+
+    .course-detail-image {
+        width: 350px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .course-detail-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .course-detail-card:hover .course-detail-image img {
+        transform: scale(1.05);
+    }
+
+    .course-detail-body {
+        padding: 2rem;
+        flex: 1;
+    }
+
+    .course-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .course-detail-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--card-text);
+    }
+
+    .course-detail-price {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--bg-secondary);
+    }
+
+    .course-detail-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .course-detail-meta span {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(44, 24, 16, 0.6);
+    }
+
+    .course-detail-desc {
+        color: rgba(44, 24, 16, 0.75);
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+    }
+
+    .course-detail-syllabus {
+        margin-bottom: 1.5rem;
+    }
+
+    .course-detail-syllabus h4 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+    }
+
+    .course-detail-syllabus ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .course-detail-syllabus li {
+        padding: 0.4rem 0;
+        color: rgba(44, 24, 16, 0.7);
+        font-size: 0.9rem;
+        position: relative;
+        padding-left: 1.25rem;
+    }
+
+    .course-detail-syllabus li::before {
+        content: '✦';
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+    }
+
+    .course-detail-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .btn-outline {
+        display: inline-block;
+        padding: 0.85rem 1.75rem;
+        background: transparent;
+        border: 1.5px solid var(--bg-secondary);
+        color: var(--bg-secondary);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-radius: 999px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline:hover {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+    }
+
+    .enroll-section {
+        padding: 4rem 4vw;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, #5A3A2C 100%);
+        color: var(--text-primary);
+        text-align: center;
+    }
+
+    .enroll-section h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .enroll-section p {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+        .course-detail-card {
+            flex-direction: column;
+        }
+
+        .course-detail-image {
+            width: 100%;
+            aspect-ratio: 16/9;
+        }
+
+        .course-detail-actions {
+            flex-direction: column;
+        }
+
+        .course-detail-actions .btn-primary,
+        .course-detail-actions .btn-outline {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="courses-hero">
+    <div>
+        <h1>Our Courses</h1>
+        <p>Structured programs designed to take you from beginner to confident artist</p>
+    </div>
+</section>
+
+<div class="courses-filters">
+    <a href="{% url 'courses' %}" class="filter-btn {% if not active_medium %}active{% endif %}">All Courses</a>
+    <a href="{% url 'courses' %}?medium=oil" class="filter-btn {% if active_medium == 'oil' %}active{% endif %}">Oil Painting</a>
+    <a href="{% url 'courses' %}?medium=watercolor" class="filter-btn {% if active_medium == 'watercolor' %}active{% endif %}">Watercolor</a>
+    <a href="{% url 'courses' %}?medium=pencil" class="filter-btn {% if active_medium == 'pencil' %}active{% endif %}">Pencil Drawing</a>
+</div>
+
+<section class="courses-main">
+    {% for course in courses %}
+    <div class="course-detail-card reveal">
+        <div class="course-detail-image">
+            {% if course.image %}
+            <img src="{{ course.image.url }}" alt="{{ course.title }}">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600" alt="{{ course.title }}">
+            {% endif %}
+        </div>
+        <div class="course-detail-body">
+            <div class="course-detail-header">
+                <h3 class="course-detail-title">{{ course.title }}</h3>
+                <span class="course-detail-price">${{ course.price }}</span>
+            </div>
+            <div class="course-detail-meta">
+                <span>{{ course.duration_weeks }} Weeks</span>
+                <span>{{ course.get_medium_display }}</span>
+            </div>
+            <p class="course-detail-desc">{{ course.description }}</p>
+            {% if course.syllabus %}
+            <div class="course-detail-syllabus">
+                <h4>What You'll Learn</h4>
+                <ul>
+                    {% for line in course.syllabus|splitlines %}
+                    {% if line %}
+                    <li>{{ line }}</li>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <div class="course-detail-actions">
+                <a href="{% url 'contact' %}" class="btn-primary">Enroll Now</a>
+                <a href="{% url 'contact' %}" class="btn-outline">Request Syllabus</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <!-- Default courses -->
+    <div class="course-detail-card reveal">
+        <div class="course-detail-image">
+            <img src="https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=600" alt="Oil Painting">
+        </div>
+        <div class="course-detail-body">
+            <div class="course-detail-header">
+                <h3 class="course-detail-title">Oil Painting Fundamentals</h3>
+                <span class="course-detail-price">$299</span>
+            </div>
+            <div class="course-detail-meta">
+                <span>12 Weeks</span>
+                <span>Oil Painting</span>
+            </div>
+            <p class="course-detail-desc">Master the fundamentals of oil painting including color mixing, layering techniques, glazing, and creating realistic textures. Perfect for beginners with no prior experience.</p>
+            <div class="course-detail-syllabus">
+                <h4>What You'll Learn</h4>
+                <ul>
+                    <li>Color theory and limited palette techniques</li>
+                    <li>Layering and glazing methods</li>
+                    <li>Value studies and tonal drawing</li>
+                    <li>Complete a full still-life project</li>
+                    <li>Brush care and edge control</li>
+                </ul>
+            </div>
+            <div class="course-detail-actions">
+                <a href="{% url 'contact' %}" class="btn-primary">Enroll Now</a>
+                <a href="{% url 'contact' %}" class="btn-outline">Request Syllabus</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="course-detail-card reveal">
+        <div class="course-detail-image">
+            <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600" alt="Watercolor">
+        </div>
+        <div class="course-detail-body">
+            <div class="course-detail-header">
+                <h3 class="course-detail-title">Watercolor Landscapes</h3>
+                <span class="course-detail-price">$249</span>
+            </div>
+            <div class="course-detail-meta">
+                <span>8 Weeks</span>
+                <span>Watercolor</span>
+            </div>
+            <p class="course-detail-desc">Explore the beautiful medium of watercolor. Learn wet-on-wet and dry brush techniques, color lifting, and create stunning landscape paintings with confidence.</p>
+            <div class="course-detail-syllabus">
+                <h4>What You'll Learn</h4>
+                <ul>
+                    <li>Wet-on-wet and dry brush techniques</li>
+                    <li>Color lifting and correction methods</li>
+                    <li>Sky, water, and foliage rendering</li>
+                    <li>Complete landscape projects</li>
+                    <li>Paper and brush selection</li>
+                </ul>
+            </div>
+            <div class="course-detail-actions">
+                <a href="{% url 'contact' %}" class="btn-primary">Enroll Now</a>
+                <a href="{% url 'contact' %}" class="btn-outline">Request Syllabus</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="course-detail-card reveal">
+        <div class="course-detail-image">
+            <img src="https://images.unsplash.com/photo-1615184697985-c9bde1b07da7?w=600" alt="Pencil Drawing">
+        </div>
+        <div class="course-detail-body">
+            <div class="course-detail-header">
+                <h3 class="course-detail-title">Pencil Drawing Masterclass</h3>
+                <span class="course-detail-price">$199</span>
+            </div>
+            <div class="course-detail-meta">
+                <span>10 Weeks</span>
+                <span>Pencil Drawing</span>
+            </div>
+            <p class="course-detail-desc">Develop your drawing skills from the ground up. Learn proportion, measuring, shading techniques, and texture rendering to create realistic pencil drawings.</p>
+            <div class="course-detail-syllabus">
+                <h4>What You'll Learn</h4>
+                <ul>
+                    <li>Proportion and measuring techniques</li>
+                    <li>Shading and value control</li>
+                    <li>Texture rendering (hair, skin, fabric)</li>
+                    <li>Complete portrait project</li>
+                    <li>Composition and framing</li>
+                </ul>
+            </div>
+            <div class="course-detail-actions">
+                <a href="{% url 'contact' %}" class="btn-primary">Enroll Now</a>
+                <a href="{% url 'contact' %}" class="btn-outline">Request Syllabus</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="enroll-section">
+    <h2 class="reveal">Ready to Start?</h2>
+    <p class="reveal">Join thousands of students who have transformed their artistic journey with us.</p>
+    <a href="{% url 'contact' %}" class="btn-primary reveal" style="font-size: 1rem; padding: 1.1rem 3rem;">Get Started Today</a>
+</section>
+{% endblock %}

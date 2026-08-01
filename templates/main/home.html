@@ -1,0 +1,1128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Realistic Art Academy — Learn Realistic Painting{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== HERO SECTION ===== */
+    .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 8rem 4vw 4rem;
+        gap: 4vw;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(201, 185, 167, 0.3) 0%, rgba(106, 74, 60, 0.15) 100%);
+        z-index: 0;
+    }
+
+    .hero-content {
+        flex: 1;
+        max-width: 600px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-headline {
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        font-weight: 700;
+        line-height: 0.95;
+        color: var(--card-text);
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-subheadline {
+        font-size: 1.15rem;
+        color: rgba(44, 24, 16, 0.8);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .hero-body {
+        font-size: 0.95rem;
+        color: rgba(44, 24, 16, 0.7);
+        margin-bottom: 2rem;
+        line-height: 1.7;
+    }
+
+    .course-pills {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .course-pill {
+        padding: 0.5rem 1.25rem;
+        background: rgba(233, 196, 106, 0.2);
+        border: 1.5px solid var(--accent);
+        border-radius: 999px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--card-text);
+    }
+
+    .hero-carousel {
+        flex: 1;
+        max-width: 600px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .carousel-container {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 25px 80px rgba(60, 40, 20, 0.3);
+        aspect-ratio: 4/3;
+    }
+
+    .carousel-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 1s ease;
+    }
+
+    .carousel-slide.active {
+        opacity: 1;
+    }
+
+    .carousel-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .carousel-caption {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 2rem;
+        background: linear-gradient(transparent, rgba(44, 24, 16, 0.8));
+        color: var(--text-primary);
+    }
+
+    .carousel-caption h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .carousel-caption p {
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+
+    .carousel-nav {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .carousel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(44, 24, 16, 0.25);
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .carousel-dot.active {
+        background: var(--accent);
+        width: 30px;
+        border-radius: 5px;
+    }
+
+    /* Decorative elements */
+    .deco-ring {
+        position: absolute;
+        width: 84px;
+        height: 84px;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        opacity: 0.9;
+        z-index: 0;
+    }
+
+    .deco-plus {
+        position: absolute;
+        width: 44px;
+        height: 44px;
+        z-index: 0;
+    }
+
+    .deco-plus::before,
+    .deco-plus::after {
+        content: '';
+        position: absolute;
+        background: var(--accent);
+    }
+
+    .deco-plus::before {
+        width: 2px;
+        height: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .deco-plus::after {
+        height: 2px;
+        width: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    /* ===== SECTIONS ===== */
+    .section {
+        padding: 6rem 4vw;
+        position: relative;
+    }
+
+    .section-title {
+        font-size: clamp(2rem, 3.5vw, 3.5rem);
+        text-align: center;
+        margin-bottom: 1rem;
+        color: var(--card-text);
+    }
+
+    .section-subtitle {
+        text-align: center;
+        color: rgba(44, 24, 16, 0.7);
+        margin-bottom: 3rem;
+        font-size: 1.05rem;
+    }
+
+    /* ===== COURSE CARDS ===== */
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .course-card {
+        background: var(--card-bg);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .course-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 60px rgba(60, 40, 20, 0.35);
+    }
+
+    .course-card-image {
+        aspect-ratio: 16/10;
+        overflow: hidden;
+    }
+
+    .course-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .course-card:hover .course-card-image img {
+        transform: scale(1.05);
+    }
+
+    .course-card-body {
+        padding: 1.75rem;
+    }
+
+    .course-card-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--card-text);
+    }
+
+    .course-card-desc {
+        font-size: 0.88rem;
+        color: rgba(44, 24, 16, 0.7);
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+
+    .course-card-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .course-duration {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(44, 24, 16, 0.6);
+    }
+
+    .course-price {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--bg-secondary);
+    }
+
+    .course-card-btn {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .course-card-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(106, 74, 60, 0.3);
+    }
+
+    /* ===== STUDENT OF THE MONTH ===== */
+    .student-section {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        padding: 5rem 4vw;
+    }
+
+    .student-section .section-title {
+        color: var(--text-primary);
+    }
+
+    .student-section .section-subtitle {
+        color: var(--text-secondary);
+    }
+
+    .student-card {
+        display: flex;
+        gap: 3rem;
+        max-width: 900px;
+        margin: 0 auto;
+        align-items: center;
+    }
+
+    .student-image {
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 4px solid var(--accent);
+        flex-shrink: 0;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .student-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .student-info h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .student-course {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin-bottom: 1rem;
+    }
+
+    .student-quote {
+        font-style: italic;
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+    }
+
+    .achievement-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: var(--accent);
+        color: var(--card-text);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-radius: 999px;
+        margin-top: 1rem;
+    }
+
+    /* ===== GALLERY PREVIEW ===== */
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .gallery-item {
+        border-radius: 16px;
+        overflow: hidden;
+        aspect-ratio: 4/3;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(60, 40, 20, 0.2);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .gallery-item:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(60, 40, 20, 0.3);
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover img {
+        transform: scale(1.1);
+    }
+
+    .gallery-item-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent 40%, rgba(44, 24, 16, 0.8));
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 1.25rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .gallery-item:hover .gallery-item-overlay {
+        opacity: 1;
+    }
+
+    .gallery-item-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .gallery-item-category {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    .testimonials-container {
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .testimonial-carousel {
+        overflow: hidden;
+    }
+
+    .testimonial-track {
+        display: flex;
+        transition: transform 0.6s ease;
+    }
+
+    .testimonial-slide {
+        min-width: 100%;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .testimonial-quote {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-style: italic;
+        color: var(--card-text);
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .testimonial-author {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--card-text);
+    }
+
+    .testimonial-course {
+        font-size: 0.75rem;
+        color: rgba(44, 24, 16, 0.6);
+        margin-top: 0.25rem;
+    }
+
+    .testimonial-nav {
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .testimonial-arrow {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid rgba(44, 24, 16, 0.2);
+        background: transparent;
+        cursor: pointer;
+        font-size: 1rem;
+        color: var(--card-text);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .testimonial-arrow:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+    /* ===== LEAD FORM SECTION ===== */
+    .lead-section {
+        background: linear-gradient(135deg, rgba(106, 74, 60, 0.05) 0%, rgba(201, 185, 167, 0.2) 100%);
+        padding: 5rem 4vw;
+    }
+
+    .lead-container {
+        display: flex;
+        gap: 3rem;
+        max-width: 1100px;
+        margin: 0 auto;
+        align-items: center;
+    }
+
+    .lead-form-wrapper {
+        flex: 1;
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28);
+    }
+
+    .lead-form-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .lead-form-subtitle {
+        font-size: 0.95rem;
+        color: rgba(44, 24, 16, 0.7);
+        margin-bottom: 1.5rem;
+    }
+
+    .lead-image {
+        flex: 1;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28);
+        aspect-ratio: 4/3;
+    }
+
+    .lead-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        padding: 4rem 4vw 2rem;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 3rem;
+        max-width: 1200px;
+        margin: 0 auto 3rem;
+    }
+
+    .footer-brand {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .footer-desc {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.7;
+    }
+
+    .footer-links h4 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin-bottom: 1rem;
+    }
+
+    .footer-links ul {
+        list-style: none;
+    }
+
+    .footer-links li {
+        margin-bottom: 0.6rem;
+    }
+
+    .footer-links a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover {
+        color: var(--text-primary);
+    }
+
+    .footer-bottom {
+        border-top: 1px solid rgba(247, 242, 234, 0.15);
+        padding-top: 1.5rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    /* ===== ANIMATED SECTION BACKGROUNDS ===== */
+    .workshop-section {
+        background: linear-gradient(180deg, var(--bg-primary) 0%, #B8A694 100%);
+    }
+
+    .color-section {
+        background: linear-gradient(180deg, #B8A694 0%, #A89582 100%);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .hero {
+            flex-direction: column;
+            padding: 7rem 4vw 3rem;
+        }
+
+        .hero-headline {
+            font-size: 2.5rem;
+        }
+
+        .hero-carousel {
+            max-width: 100%;
+        }
+
+        .student-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .student-image {
+            width: 200px;
+            height: 200px;
+        }
+
+        .lead-container {
+            flex-direction: column;
+        }
+
+        .lead-image {
+            display: none;
+        }
+
+        .footer-grid {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+
+        .courses-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== HERO SECTION ===== -->
+<section class="hero">
+    <div class="deco-ring" style="left: 8vw; top: 15vh;"></div>
+    <div class="deco-plus" style="left: 15vw; top: 75vh;"></div>
+
+    <div class="hero-content animate-fade-in-left">
+        <h1 class="hero-headline">Elite Art Academy</h1>
+        <p class="hero-subheadline">Accessible to Everyone, Everywhere</p>
+        <p class="hero-body">We believe art should be approachable for everyone. If you cannot make it to our Gurugram studio, you can still join our community. All of our courses are fully available online, allowing you to learn and grow from the comfort of your own home. </p>
+
+        <div class="course-pills">
+            <span class="course-pill">B.F.A. &amp B.A. in Painting</span>
+            <span class="course-pill">M.F.A. &amp M.A. in Painting</span>
+            <span class="course-pill">D.F.A. in Painting</span>
+        </div>
+
+        <a href="{% url 'courses' %}" class="btn-primary">Explore Courses</a>
+    </div>
+
+    <div class="hero-carousel animate-fade-in-right delay-200">
+        <div class="carousel-container" id="heroCarousel">
+            {% for image in carousel_images %}
+            <div class="carousel-slide {% if forloop.first %}active{% endif %}">
+                <img src="{{ image.image.url }}" alt="{{ image.title }}">
+                <div class="carousel-caption">
+                    <h3>{{ image.title }}</h3>
+                    {% if image.subtitle %}<p>{{ image.subtitle }}</p>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="carousel-slide active">
+                <img src="{% static 'images/hero-bg.jpg' %}" alt="Art Studio">
+                <div class="carousel-caption">
+                    <h3>Our Art Studio</h3>
+                    <p>Where creativity meets technique</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="carousel-nav">
+            {% for image in carousel_images %}
+            <button class="carousel-dot {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})"></button>
+            {% empty %}
+            <button class="carousel-dot active"></button>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== PAINTING WORKSHOP SECTION ===== -->
+<section class="section workshop-section">
+    <div class="deco-plus" style="right: 8vw; top: 10vh;"></div>
+    <div class="deco-ring" style="right: 12vw; bottom: 15vh; width: 60px; height: 60px;"></div>
+
+    <div style="max-width: 1100px; margin: 0 auto; display: flex; gap: 4rem; align-items: center; flex-wrap: wrap;">
+        <div class="reveal" style="flex: 1; min-width: 300px;">
+            <h2 class="section-title" style="text-align: left; margin-bottom: 1rem;">Painting Workshop</h2>
+            <p style="font-size: 1.1rem; color: rgba(44, 24, 16, 0.8); margin-bottom: 1.5rem;">Start with the right setup. Finish with a painting you're proud of.</p>
+            <p style="color: rgba(44, 24, 16, 0.7); line-height: 1.7; margin-bottom: 2rem;">We teach classic methods adapted for home studios: limited palettes, clean color mixing, and controlled brushwork. Every lesson includes a reference photo and a clear plan.</p>
+            <a href="{% url 'courses' %}" class="btn-primary">See the Curriculum</a>
+        </div>
+        <div class="reveal" style="flex: 1; min-width: 300px;">
+            <div style="border-radius: 24px; overflow: hidden; box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28); aspect-ratio: 4/3;">
+                <img src="{% static 'images/hero-bg.jpg' %}" alt="Painting Workshop" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== COLOR MIXING SECTION ===== -->
+<section class="section color-section">
+    <div style="max-width: 1100px; margin: 0 auto; display: flex; gap: 4rem; align-items: center; flex-wrap: wrap;">
+        <div class="reveal" style="flex: 1; min-width: 300px; order: 2;">
+            <h2 class="section-title" style="text-align: left; margin-bottom: 1rem;">Color Mixing</h2>
+            <p style="font-size: 1.1rem; color: rgba(44, 24, 16, 0.8); margin-bottom: 1.5rem;">Turn a few tubes into every tone you need.</p>
+            <p style="color: rgba(44, 24, 16, 0.7); line-height: 1.7; margin-bottom: 2rem;">Learn temperature, value, and chroma with limited-palette exercises. You'll mix matching swatches, build harmonious schemes, and keep your colors clean.</p>
+            <a href="{% url 'courses' %}" class="btn-primary">Try a Free Exercise</a>
+        </div>
+        <div class="reveal" style="flex: 1; min-width: 300px; order: 1;">
+            <div style="border-radius: 24px; overflow: hidden; box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28); aspect-ratio: 4/3;">
+                <img src="{% static 'images/color-mixing.jpg' %}" alt="Color Mixing" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== COURSE OFFERINGS SECTION ===== -->
+<section class="section">
+    <div class="deco-ring" style="left: 5vw; top: 10vh; width: 60px; height: 60px; opacity: 0.5;"></div>
+
+    <h2 class="section-title reveal">Choose Your Medium</h2>
+    <p class="section-subtitle reveal">Three paths. One clear method. Start where you are.</p>
+
+    <div class="courses-grid">
+        {% for course in courses %}
+        <div class="course-card reveal">
+            <div class="course-card-image">
+                {% if course.image %}
+                <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600" alt="{{ course.title }}">
+                {% endif %}
+            </div>
+            <div class="course-card-body">
+                <h3 class="course-card-title">{{ course.title }}</h3>
+                <p class="course-card-desc">{{ course.description|truncatewords:20 }}</p>
+                <div class="course-card-meta">
+                    <span class="course-duration">{{ course.duration_weeks }} Weeks</span>
+                    <span class="course-price">${{ course.price }}</span>
+                </div>
+                <a href="{% url 'courses' %}" class="course-card-btn">View Syllabus</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="course-card reveal">
+            <div class="course-card-image">
+                <img src="https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=600" alt="Oil Painting">
+            </div>
+            <div class="course-card-body">
+                <h3 class="course-card-title">Oil Painting</h3>
+                <p class="course-card-desc">Master layering, glazing, and value studies. Complete a full still-life project with professional guidance.</p>
+                <div class="course-card-meta">
+                    <span class="course-duration">12 Weeks</span>
+                    <span class="course-price">$299</span>
+                </div>
+                <a href="{% url 'courses' %}" class="course-card-btn">View Syllabus</a>
+            </div>
+        </div>
+        <div class="course-card reveal">
+            <div class="course-card-image">
+                <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600" alt="Watercolor">
+            </div>
+            <div class="course-card-body">
+                <h3 class="course-card-title">Watercolor</h3>
+                <p class="course-card-desc">Learn wet-on-wet and dry brush techniques. Master color lifting and create beautiful landscape paintings.</p>
+                <div class="course-card-meta">
+                    <span class="course-duration">8 Weeks</span>
+                    <span class="course-price">$249</span>
+                </div>
+                <a href="{% url 'courses' %}" class="course-card-btn">View Syllabus</a>
+            </div>
+        </div>
+        <div class="course-card reveal">
+            <div class="course-card-image">
+                <img src="https://images.unsplash.com/photo-1615184697985-c9bde1b07da7?w=600" alt="Pencil Drawing">
+            </div>
+            <div class="course-card-body">
+                <h3 class="course-card-title">Pencil Drawing</h3>
+                <p class="course-card-desc">Learn proportion, measuring, shading, and texture. Complete a realistic portrait project from start to finish.</p>
+                <div class="course-card-meta">
+                    <span class="course-duration">10 Weeks</span>
+                    <span class="course-price">$199</span>
+                </div>
+                <a href="{% url 'courses' %}" class="course-card-btn">View Syllabus</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ===== STUDENT OF THE MONTH SECTION ===== -->
+<section class="student-section">
+    <h2 class="section-title reveal" style="color: var(--text-primary);">Student of the Month</h2>
+    <p class="section-subtitle reveal" style="color: var(--text-secondary);">Celebrating exceptional artistic growth</p>
+
+    {% if student_of_month %}
+    <div class="student-card reveal">
+        <div class="student-image">
+            {% if student_of_month.image %}
+            <img src="{{ student_of_month.image.url }}" alt="{{ student_of_month.student_name }}">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="Student">
+            {% endif %}
+        </div>
+        <div class="student-info">
+            <h3>{{ student_of_month.student_name }}</h3>
+            <p class="student-course">{{ student_of_month.course }}</p>
+            <p class="student-quote">"{{ student_of_month.achievement }}"</p>
+            <span class="achievement-badge">{{ student_of_month.month|date:"F Y" }}</span>
+        </div>
+    </div>
+    {% else %}
+    <div class="student-card reveal">
+        <div class="student-image">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="Student">
+        </div>
+        <div class="student-info">
+            <h3>Sarah Mitchell</h3>
+            <p class="student-course">Oil Painting Fundamentals</p>
+            <p class="student-quote">"The structured approach transformed my understanding of light and shadow. My portraits have never looked more lifelike."</p>
+            <span class="achievement-badge">June 2026</span>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ===== GALLERY PREVIEW SECTION ===== -->
+<section class="section">
+    <h2 class="section-title reveal">Featured Artwork</h2>
+    <p class="section-subtitle reveal">From first layers to final details</p>
+
+    <div class="gallery-grid">
+        {% for image in featured_gallery %}
+        <div class="gallery-item reveal">
+            <img src="{{ image.image.url }}" alt="{{ image.title }}">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">{{ image.title }}</span>
+                <span class="gallery-item-category">{{ image.get_category_display }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600" alt="Butterfly Painting">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">Butterfly Study</span>
+                <span class="gallery-item-category">Artworks</span>
+            </div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1544967082-d9d25d867d66?w=600" alt="Portrait">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">Portrait Study</span>
+                <span class="gallery-item-category">Artworks</span>
+            </div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600" alt="Still Life">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">Still Life</span>
+                <span class="gallery-item-category">Artworks</span>
+            </div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600" alt="Studio">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">Studio Session</span>
+                <span class="gallery-item-category">Campus</span>
+            </div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600" alt="Oil Painting">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">Oil Techniques</span>
+                <span class="gallery-item-category">Artworks</span>
+            </div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1615184697985-c9bde1b07da7?w=600" alt="Drawing">
+            <div class="gallery-item-overlay">
+                <span class="gallery-item-title">Pencil Mastery</span>
+                <span class="gallery-item-category">Artworks</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 2.5rem;">
+        <a href="{% url 'gallery' %}" class="btn-primary">View Full Gallery</a>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS SECTION ===== -->
+<section class="section" style="background: rgba(106, 74, 60, 0.05);">
+    <h2 class="section-title reveal">What Our Students Say</h2>
+    <p class="section-subtitle reveal">Real stories from our artistic community</p>
+
+    <div class="testimonials-container reveal">
+        <div class="testimonial-carousel">
+            <div class="testimonial-track" id="testimonialTrack">
+                {% for testimonial in testimonials %}
+                <div class="testimonial-slide">
+                    <p class="testimonial-quote">"{{ testimonial.quote }}"</p>
+                    <p class="testimonial-author">{{ testimonial.student_name }}</p>
+                    <p class="testimonial-course">{{ testimonial.course }}</p>
+                </div>
+                {% empty %}
+                <div class="testimonial-slide">
+                    <p class="testimonial-quote">"The structured approach to learning realistic painting completely transformed my artistic journey. I went from complete beginner to selling my artwork in just 6 months."</p>
+                    <p class="testimonial-author">Sarah Mitchell</p>
+                    <p class="testimonial-course">Oil Painting Fundamentals</p>
+                </div>
+                <div class="testimonial-slide">
+                    <p class="testimonial-quote">"I've tried many online courses, but this academy truly understands how to teach technique. The feedback on my work was invaluable."</p>
+                    <p class="testimonial-author">James Rodriguez</p>
+                    <p class="testimonial-course">Pencil Drawing Masterclass</p>
+                </div>
+                <div class="testimonial-slide">
+                    <p class="testimonial-quote">"The watercolor course opened up a whole new world for me. The wet-on-wet techniques I learned here are now my signature style."</p>
+                    <p class="testimonial-author">Emily Chen</p>
+                    <p class="testimonial-course">Watercolor Landscapes</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="testimonial-nav">
+            <button class="testimonial-arrow" onclick="prevTestimonial()">&#8592;</button>
+            <button class="testimonial-arrow" onclick="nextTestimonial()">&#8594;</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== LEAD FORM SECTION ===== -->
+<section class="lead-section">
+    <div class="lead-container">
+        <div class="lead-form-wrapper reveal">
+            <h2 class="lead-form-title">Start Your Studio</h2>
+            <p class="lead-form-subtitle">Clear lessons. Real results. Paint on your schedule.</p>
+
+            <form method="post" action="{% url 'contact' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="lead_name">Full Name</label>
+                    <input type="text" id="lead_name" name="name" required placeholder="Your full name">
+                </div>
+                <div class="form-group">
+                    <label for="lead_email">Email Address</label>
+                    <input type="email" id="lead_email" name="email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="lead_phone">Phone Number</label>
+                    <input type="tel" id="lead_phone" name="phone" placeholder="+91 1234567890">
+                </div>
+                <div class="form-group">
+                    <label for="lead_course">Interested Course</label>
+                    <select id="lead_course" name="course_interest" required>
+                        <option value="">Select a course</option>
+                        <option value="oil">Oil Painting</option>
+                        <option value="watercolor">Watercolor</option>
+                        <option value="pencil">Pencil Drawing</option>
+                        <option value="not_sure">Not Sure Yet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="lead_message">Message (Optional)</label>
+                    <textarea id="lead_message" name="message" rows="3" placeholder="Tell us about your goals..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Create My Account</button>
+                <p style="text-align: center; font-size: 0.8rem; color: rgba(44, 24, 16, 0.6); margin-top: 1rem;">Cancel anytime. 14-day satisfaction guarantee.</p>
+            </form>
+        </div>
+
+        <div class="lead-image reveal">
+            <img src="{% static 'images/painting-closeup.jpg' %}" alt="Art Studio">
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div>
+            <div class="footer-brand">Realistic Art Academy</div>
+            <p class="footer-desc">Online courses in realistic painting. Learn composition, color mixing, and brushwork through structured lessons and personal feedback.</p>
+        </div>
+        <div class="footer-links">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'about' %}">About Us</a></li>
+                <li><a href="{% url 'courses' %}">Courses</a></li>
+                <li><a href="{% url 'gallery' %}">Gallery</a></li>
+                <li><a href="{% url 'contact' %}">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-links">
+            <h4>Contact</h4>
+            <ul>
+                {% if contact_info %}
+                <li><a href="mailto:{{ contact_info.email }}">{{ contact_info.email }}</a></li>
+                <li><a href="tel:{{ contact_info.phone }}">{{ contact_info.phone }}</a></li>
+                {% if contact_info.instagram %}<li><a href="{{ contact_info.instagram }}" target="_blank">Instagram</a></li>{% endif %}
+                {% if contact_info.youtube %}<li><a href="{{ contact_info.youtube }}" target="_blank">YouTube</a></li>{% endif %}
+                {% if contact_info.pinterest %}<li><a href="{{ contact_info.pinterest }}" target="_blank">Pinterest</a></li>{% endif %}
+                {% else %}
+                <li><a href="mailto:info@artacademy.com">info@artacademy.com</a></li>
+                <li><a href="tel:+911234567890">+91 1234567890</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Realistic Art Academy. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Hero Carousel
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.carousel-slide');
+    const dots = document.querySelectorAll('.carousel-dot');
+
+    function goToSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+        currentSlide = index;
+    }
+
+    function nextSlide() {
+        const next = (currentSlide + 1) % slides.length;
+        goToSlide(next);
+    }
+
+    if (slides.length > 1) {
+        setInterval(nextSlide, 5000);
+    }
+
+    // Testimonials Carousel
+    let testimonialIndex = 0;
+    const testimonialTrack = document.getElementById('testimonialTrack');
+    const testimonialSlides = testimonialTrack ? testimonialTrack.children : [];
+
+    function updateTestimonialCarousel() {
+        if (testimonialTrack) {
+            testimonialTrack.style.transform = `translateX(-${testimonialIndex * 100}%)`;
+        }
+    }
+
+    function nextTestimonial() {
+        testimonialIndex = (testimonialIndex + 1) % testimonialSlides.length;
+        updateTestimonialCarousel();
+    }
+
+    function prevTestimonial() {
+        testimonialIndex = (testimonialIndex - 1 + testimonialSlides.length) % testimonialSlides.length;
+        updateTestimonialCarousel();
+    }
+
+    // Auto-advance testimonials
+    if (testimonialSlides.length > 1) {
+        setInterval(nextTestimonial, 6000);
+    }
+</script>
+{% endblock %}

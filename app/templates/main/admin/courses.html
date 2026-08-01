@@ -1,0 +1,222 @@
+{% extends 'main/admin/base_admin.html' %}
+
+{% block admin_title %}Manage Courses{% endblock %}
+{% block page_title %}Manage Courses{% endblock %}
+
+{% block admin_content %}
+<div class="content-card">
+    <div class="content-card-header">
+        <h2>All Courses</h2>
+        <button class="btn-sm btn-success" onclick="openModal('addModal')">+ Add Course</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Medium</th>
+                <th>Duration</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td>
+                    {% if course.image %}
+                    <img src="{{ course.image.url }}" alt="" class="thumbnail">
+                    {% else %}
+                    <div class="thumbnail" style="background: rgba(44,24,16,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: rgba(44,24,16,0.4);">No Image</div>
+                    {% endif %}
+                </td>
+                <td><strong>{{ course.title }}</strong></td>
+                <td>{{ course.get_medium_display }}</td>
+                <td>{{ course.duration_weeks }} weeks</td>
+                <td>${{ course.price }}</td>
+                <td>
+                    {% if course.is_active %}
+                    <span class="badge badge-active">Active</span>
+                    {% else %}
+                    <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="action-btn edit" onclick="editCourse({{ course.id }}, '{{ course.title|escapejs }}', '{{ course.slug|escapejs }}', '{{ course.medium }}', '{{ course.description|escapejs }}', '{{ course.syllabus|escapejs }}', {{ course.duration_weeks }}, {{ course.price }}, {{ course.is_active|yesno:'true,false' }}, {{ course.display_order }})">Edit</button>
+                        <form method="post" style="display: inline;" onsubmit="return confirm('Delete this course?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="course_id" value="{{ course.id }}">
+                            <button type="submit" class="action-btn delete">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: rgba(44,24,16,0.5); padding: 3rem;">
+                    <p>No courses yet.</p>
+                    <button class="btn-sm btn-success" style="margin-top: 1rem;" onclick="openModal('addModal')">Add Your First Course</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Course</h3>
+            <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Slug</label>
+                    <input type="text" name="slug" required placeholder="oil-painting-fundamentals">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Medium</label>
+                    <select name="medium" required>
+                        <option value="oil">Oil Painting</option>
+                        <option value="watercolor">Watercolor</option>
+                        <option value="pencil">Pencil Drawing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Duration (weeks)</label>
+                    <input type="number" name="duration_weeks" required value="8" min="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" name="price" required value="199" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" name="display_order" value="0" min="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Syllabus (one item per line)</label>
+                <textarea name="syllabus" rows="4" placeholder="- Introduction to materials&#10;- Basic brush strokes&#10;- Color mixing"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Course Image</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_active" id="add_is_active" checked>
+                <label for="add_is_active" style="margin: 0;">Active</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('addModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Add Course</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Course</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="course_id" id="editCourseId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" id="editTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Slug</label>
+                    <input type="text" name="slug" id="editSlug" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Medium</label>
+                    <select name="medium" id="editMedium" required>
+                        <option value="oil">Oil Painting</option>
+                        <option value="watercolor">Watercolor</option>
+                        <option value="pencil">Pencil Drawing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Duration (weeks)</label>
+                    <input type="number" name="duration_weeks" id="editDuration" required min="1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" name="price" id="editPrice" required min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" name="display_order" id="editOrder" value="0" min="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" id="editDescription" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Syllabus</label>
+                <textarea name="syllabus" id="editSyllabus" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Course Image (leave empty to keep current)</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_active" id="editIsActive">
+                <label for="editIsActive" style="margin: 0;">Active</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editCourse(id, title, slug, medium, description, syllabus, duration, price, isActive, order) {
+        document.getElementById('editCourseId').value = id;
+        document.getElementById('editTitle').value = title;
+        document.getElementById('editSlug').value = slug;
+        document.getElementById('editMedium').value = medium;
+        document.getElementById('editDescription').value = description;
+        document.getElementById('editSyllabus').value = syllabus;
+        document.getElementById('editDuration').value = duration;
+        document.getElementById('editPrice').value = price;
+        document.getElementById('editOrder').value = order;
+        document.getElementById('editIsActive').checked = isActive;
+        openModal('editModal');
+    }
+</script>
+{% endblock %}

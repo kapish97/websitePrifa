@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block title %}Gallery — Realistic Art Academy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gallery-hero {
+        min-height: 40vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, #5A3A2C 100%);
+        color: var(--text-primary);
+        text-align: center;
+        padding: 8rem 4vw 3rem;
+    }
+
+    .gallery-hero h1 {
+        font-size: clamp(2.5rem, 5vw, 3.5rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .gallery-hero p {
+        color: var(--text-secondary);
+        font-size: 1.05rem;
+    }
+
+    .gallery-filters {
+        padding: 2rem 4vw;
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.6rem 1.5rem;
+        background: transparent;
+        border: 1.5px solid rgba(44, 24, 16, 0.2);
+        border-radius: 999px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--card-text);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--bg-secondary);
+        border-color: var(--bg-secondary);
+        color: var(--text-primary);
+    }
+
+    .gallery-main {
+        padding: 2rem 4vw 5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .gallery-masonry {
+        column-count: 3;
+        column-gap: 1.5rem;
+    }
+
+    .gallery-masonry .gallery-item {
+        break-inside: avoid;
+        margin-bottom: 1.5rem;
+        aspect-ratio: auto;
+    }
+
+    .gallery-masonry .gallery-item img {
+        width: 100%;
+        display: block;
+        border-radius: 16px;
+        transition: transform 0.5s ease;
+    }
+
+    .gallery-masonry .gallery-item:hover img {
+        transform: scale(1.03);
+    }
+
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(44, 24, 16, 0.95);
+        z-index: 10001;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .lightbox.active {
+        display: flex;
+    }
+
+    .lightbox img {
+        max-width: 90vw;
+        max-height: 85vh;
+        object-fit: contain;
+        border-radius: 12px;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        font-size: 2rem;
+        cursor: pointer;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s ease;
+    }
+
+    .lightbox-close:hover {
+        background: rgba(247, 242, 234, 0.1);
+    }
+
+    .lightbox-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(247, 242, 234, 0.15);
+        border: none;
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s ease;
+    }
+
+    .lightbox-nav:hover {
+        background: rgba(247, 242, 234, 0.25);
+    }
+
+    .lightbox-prev { left: 2rem; }
+    .lightbox-next { right: 2rem; }
+
+    .lightbox-caption {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        color: var(--text-primary);
+        text-align: center;
+    }
+
+    .lightbox-caption h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .lightbox-caption p {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+        .gallery-masonry {
+            column-count: 2;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .gallery-masonry {
+            column-count: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="gallery-hero">
+    <div>
+        <h1>Our Gallery</h1>
+        <p>Explore artwork, campus life, exhibitions, and events</p>
+    </div>
+</section>
+
+<div class="gallery-filters">
+    <a href="{% url 'gallery' %}" class="filter-btn {% if not active_category %}active{% endif %}">All</a>
+    <a href="{% url 'gallery' %}?category=campus" class="filter-btn {% if active_category == 'campus' %}active{% endif %}">Campus</a>
+    <a href="{% url 'gallery' %}?category=artworks" class="filter-btn {% if active_category == 'artworks' %}active{% endif %}">Artworks</a>
+    <a href="{% url 'gallery' %}?category=exhibition" class="filter-btn {% if active_category == 'exhibition' %}active{% endif %}">Exhibition</a>
+    <a href="{% url 'gallery' %}?category=events" class="filter-btn {% if active_category == 'events' %}active{% endif %}">Events</a>
+    <a href="{% url 'gallery' %}?category=tours" class="filter-btn {% if active_category == 'tours' %}active{% endif %}">Tours</a>
+</div>
+
+<section class="gallery-main">
+    <div class="gallery-masonry">
+        {% for image in images %}
+        <div class="gallery-item reveal" onclick="openLightbox({{ forloop.counter0 }})">
+            <img src="{{ image.image.url }}" alt="{{ image.title }}" data-title="{{ image.title }}" data-category="{{ image.get_category_display }}" data-description="{{ image.description }}">
+        </div>
+        {% empty %}
+        <!-- Default gallery images -->
+        <div class="gallery-item reveal" onclick="openLightbox(0)">
+            <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600" alt="Campus" data-title="Our Studio" data-category="Campus" data-description="Main art studio with natural lighting">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(1)">
+            <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600" alt="Artwork" data-title="Butterfly Study" data-category="Artworks" data-description="Oil on canvas, 2025">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(2)">
+            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600" alt="Painting" data-title="Still Life Masterpiece" data-category="Artworks" data-description="Student work, watercolor">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(3)">
+            <img src="https://images.unsplash.com/photo-1544967082-d9d25d867d66?w=600" alt="Portrait" data-title="Portrait Study" data-category="Artworks" data-description="Advanced pencil techniques">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(4)">
+            <img src="https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=600" alt="Classroom" data-title="Classroom Session" data-category="Campus" data-description="Instructor demonstrating techniques">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(5)">
+            <img src="https://images.unsplash.com/photo-1615184697985-c9bde1b07da7?w=600" alt="Drawing" data-title="Pencil Workshop" data-category="Events" data-description="Weekly drawing workshop">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(6)">
+            <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=600" alt="Exhibition" data-title="Annual Exhibition" data-category="Exhibition" data-description="Student showcase 2025">
+        </div>
+        <div class="gallery-item reveal" onclick="openLightbox(7)">
+            <img src="https://images.unsplash.com/photo-1501084817091-a4f3d1d19e07?w=600" alt="Tour" data-title="Museum Tour" data-category="Tours" data-description="Learning from the masters">
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <button class="lightbox-nav lightbox-prev" onclick="prevImage()">&#8592;</button>
+    <button class="lightbox-nav lightbox-next" onclick="nextImage()">&#8594;</button>
+    <img id="lightboxImage" src="" alt="">
+    <div class="lightbox-caption">
+        <h4 id="lightboxTitle"></h4>
+        <p id="lightboxMeta"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const galleryImages = document.querySelectorAll('.gallery-masonry .gallery-item img');
+    let lightboxIndex = 0;
+
+    function openLightbox(index) {
+        lightboxIndex = index;
+        updateLightbox();
+        document.getElementById('lightbox').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function updateLightbox() {
+        const img = galleryImages[lightboxIndex];
+        if (img) {
+            document.getElementById('lightboxImage').src = img.src;
+            document.getElementById('lightboxTitle').textContent = img.dataset.title || img.alt;
+            document.getElementById('lightboxMeta').textContent = (img.dataset.category || '') + (img.dataset.description ? ' — ' + img.dataset.description : '');
+        }
+    }
+
+    function nextImage() {
+        lightboxIndex = (lightboxIndex + 1) % galleryImages.length;
+        updateLightbox();
+    }
+
+    function prevImage() {
+        lightboxIndex = (lightboxIndex - 1 + galleryImages.length) % galleryImages.length;
+        updateLightbox();
+    }
+
+    // Close on escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') nextImage();
+        if (e.key === 'ArrowLeft') prevImage();
+    });
+
+    // Close on click outside
+    document.getElementById('lightbox').addEventListener('click', function(e) {
+        if (e.target === this) closeLightbox();
+    });
+</script>
+{% endblock %}

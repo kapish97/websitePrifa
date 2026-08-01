@@ -1,0 +1,172 @@
+{% extends 'main/admin/base_admin.html' %}
+
+{% block admin_title %}Manage Gallery{% endblock %}
+{% block page_title %}Manage Gallery{% endblock %}
+
+{% block admin_content %}
+<div class="content-card">
+    <div class="content-card-header">
+        <h2>Gallery Images</h2>
+        <button class="btn-sm btn-success" onclick="openModal('addModal')">+ Add Image</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Featured</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for image in images %}
+            <tr>
+                <td><img src="{{ image.image.url }}" alt="" class="thumbnail"></td>
+                <td><strong>{{ image.title }}</strong></td>
+                <td><span class="badge badge-active">{{ image.get_category_display }}</span></td>
+                <td>
+                    {% if image.is_featured %}
+                    <span style="color: #E9C46A;">★</span>
+                    {% else %}
+                    <span style="color: rgba(44,24,16,0.2);">☆</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="action-btn edit" onclick="editImage({{ image.id }}, '{{ image.title|escapejs }}', '{{ image.category }}', '{{ image.description|escapejs }}', {{ image.is_featured|yesno:'true,false' }}, {{ image.display_order }})">Edit</button>
+                        <form method="post" style="display: inline;" onsubmit="return confirm('Delete this image?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="image_id" value="{{ image.id }}">
+                            <button type="submit" class="action-btn delete">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: rgba(44,24,16,0.5); padding: 3rem;">
+                    <p>No images yet.</p>
+                    <button class="btn-sm btn-success" style="margin-top: 1rem;" onclick="openModal('addModal')">Add Your First Image</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Gallery Image</h3>
+            <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="campus">Campus</option>
+                        <option value="artworks">Artworks</option>
+                        <option value="exhibition">Exhibition</option>
+                        <option value="events">Events</option>
+                        <option value="tours">Tours</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" name="display_order" value="0" min="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Image *</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_featured" id="add_is_featured">
+                <label for="add_is_featured" style="margin: 0;">Featured on Homepage</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('addModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Add Image</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Image</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="image_id" id="editImageId">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" id="editTitle" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" id="editCategory" required>
+                        <option value="campus">Campus</option>
+                        <option value="artworks">Artworks</option>
+                        <option value="exhibition">Exhibition</option>
+                        <option value="events">Events</option>
+                        <option value="tours">Tours</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" name="display_order" id="editOrder" value="0" min="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" id="editDescription" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Image (leave empty to keep current)</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_featured" id="editIsFeatured">
+                <label for="editIsFeatured" style="margin: 0;">Featured on Homepage</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editImage(id, title, category, description, isFeatured, order) {
+        document.getElementById('editImageId').value = id;
+        document.getElementById('editTitle').value = title;
+        document.getElementById('editCategory').value = category;
+        document.getElementById('editDescription').value = description;
+        document.getElementById('editOrder').value = order;
+        document.getElementById('editIsFeatured').checked = isFeatured;
+        openModal('editModal');
+    }
+</script>
+{% endblock %}

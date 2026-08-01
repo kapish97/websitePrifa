@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m django --version)",
+      "Bash(python -m pip --version)",
+      "Bash(pip list *)",
+      "Bash(python -m venv venv)",
+      "Bash(./venv/Scripts/python -m pip install --upgrade pip --quiet)",
+      "Bash(./venv/Scripts/python -m pip install Django==5.2.15 Pillow python-decouple --quiet)",
+      "Bash(./venv/Scripts/python -m pip list)",
+      "Bash(./venv/Scripts/python manage.py check)"
+    ]
+  }
+}

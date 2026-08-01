@@ -1,0 +1,74 @@
+{% extends 'main/admin/base_admin.html' %}
+
+{% block admin_title %}Page Content{% endblock %}
+{% block page_title %}Page Content{% endblock %}
+
+{% block admin_content %}
+<div class="content-card">
+    <div class="content-card-header">
+        <h2>All Content Blocks</h2>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Page</th>
+                <th>Section</th>
+                <th>Key</th>
+                <th>Value</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for content in contents %}
+            <tr>
+                <td><span class="badge badge-active">{{ content.page }}</span></td>
+                <td>{{ content.section }}</td>
+                <td><strong>{{ content.key }}</strong></td>
+                <td style="max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ content.value }}</td>
+                <td>
+                    <button class="action-btn edit" onclick="editContent({{ content.id }}, '{{ content.value|escapejs }}')">Edit</button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: rgba(44,24,16,0.5); padding: 3rem;">
+                    <p>No content blocks yet.</p>
+                    <p style="font-size: 0.8rem; margin-top: 0.5rem;">Content blocks are created automatically when you use the website.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Content</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="content_id" id="editContentId">
+            <div class="form-group">
+                <label for="editContentValue">Content Value</label>
+                <textarea name="value" id="editContentValue" rows="6" required></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editContent(id, value) {
+        document.getElementById('editContentId').value = id;
+        document.getElementById('editContentValue').value = value;
+        openModal('editModal');
+    }
+</script>
+{% endblock %}

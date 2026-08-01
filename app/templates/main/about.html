@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us — Realistic Art Academy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-hero {
+        min-height: 50vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, #5A3A2C 100%);
+        color: var(--text-primary);
+        text-align: center;
+        padding: 8rem 4vw 4rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        opacity: 0.06;
+        mix-blend-mode: multiply;
+    }
+
+    .about-hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .about-hero p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        max-width: 600px;
+        position: relative;
+    }
+
+    .about-section {
+        padding: 5rem 4vw;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .about-grid {
+        display: flex;
+        gap: 4rem;
+        align-items: center;
+        margin-bottom: 4rem;
+        flex-wrap: wrap;
+    }
+
+    .about-grid.reverse {
+        flex-direction: row-reverse;
+    }
+
+    .about-text {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .about-text h2 {
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
+        margin-bottom: 1rem;
+        color: var(--card-text);
+    }
+
+    .about-text p {
+        color: rgba(44, 24, 16, 0.75);
+        line-height: 1.8;
+        margin-bottom: 1rem;
+    }
+
+    .about-image {
+        flex: 1;
+        min-width: 300px;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(60, 40, 20, 0.28);
+    }
+
+    .about-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2rem;
+        padding: 3rem 4vw;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-number {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-secondary);
+    }
+
+    .instructors-section {
+        padding: 5rem 4vw;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .instructors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .instructor-card {
+        background: var(--card-bg);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(60, 40, 20, 0.2);
+        transition: transform 0.3s ease;
+    }
+
+    .instructor-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .instructor-image {
+        aspect-ratio: 1;
+        overflow: hidden;
+    }
+
+    .instructor-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .instructor-info {
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .instructor-name {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .instructor-role {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+    }
+
+    .testimonials-about {
+        padding: 5rem 4vw;
+        background: rgba(106, 74, 60, 0.05);
+    }
+
+    @media (max-width: 768px) {
+        .about-grid {
+            flex-direction: column !important;
+        }
+        .stats-bar {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- About Hero -->
+<section class="about-hero">
+    <div>
+        <h1>Our Story</h1>
+        <p>Dedicated to preserving and teaching the timeless art of realistic painting</p>
+    </div>
+</section>
+
+<!-- About Sections -->
+{% for section in about_sections %}
+<div class="about-section">
+    <div class="about-grid {% if forloop.counter|divisibleby:2 %}reverse{% endif %} reveal">
+        <div class="about-text">
+            <h2>{{ section.section_title }}</h2>
+            <p>{{ section.content|linebreaksbr }}</p>
+        </div>
+        {% if section.image %}
+        <div class="about-image">
+            <img src="{{ section.image.url }}" alt="{{ section.section_title }}">
+        </div>
+        {% else %}
+        <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800" alt="Art Studio">
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+
+<!-- Default About Content -->
+<div class="about-section">
+    <div class="about-grid reveal">
+        <div class="about-text">
+            <h2>About Realistic Art Academy</h2>
+            <p>Founded in 2015, Realistic Art Academy has grown from a small studio into a thriving online community of artists passionate about realistic painting. Our mission is to make classical art techniques accessible to everyone, regardless of location or experience level.</p>
+            <p>We believe that realism isn't about perfection—it's about seeing clearly. Once you learn to observe, everything becomes paintable. Our structured curriculum takes you from foundational skills to advanced techniques, with personal feedback at every step.</p>
+        </div>
+        <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800" alt="Art Studio">
+        </div>
+    </div>
+
+    <div class="about-grid reverse reveal">
+        <div class="about-text">
+            <h2>Our Teaching Philosophy</h2>
+            <p>Every course is built around three core principles: structured learning, hands-on practice, and constructive feedback. We don't just show you how to paint—we teach you how to see.</p>
+            <p>Our instructors are working artists with decades of combined experience. They bring real-world insights into every lesson, ensuring you learn techniques that actually work.</p>
+        </div>
+        <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800" alt="Teaching">
+        </div>
+    </div>
+
+    <div class="about-grid reveal">
+        <div class="about-text">
+            <h2>Why Choose Us</h2>
+            <p>With over 5,000 students worldwide, our community spans beginners taking their first brush stroke to professional artists refining their craft. Our courses are self-paced but structured, giving you the flexibility to learn on your schedule while maintaining steady progress.</p>
+            <p>Join us and discover the joy of creating art that truly captures the beauty of the world around you.</p>
+        </div>
+        <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800" alt="Artwork">
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Stats Bar -->
+<section class="stats-bar">
+    <div class="stat-item reveal">
+        <div class="stat-number">5000+</div>
+        <div class="stat-label">Students Worldwide</div>
+    </div>
+    <div class="stat-item reveal">
+        <div class="stat-number">50+</div>
+        <div class="stat-label">Expert Instructors</div>
+    </div>
+    <div class="stat-item reveal">
+        <div class="stat-number">25+</div>
+        <div class="stat-label">Courses Available</div>
+    </div>
+    <div class="stat-item reveal">
+        <div class="stat-number">98%</div>
+        <div class="stat-label">Satisfaction Rate</div>
+    </div>
+</section>
+
+<!-- Instructors -->
+<section class="instructors-section">
+    <h2 class="section-title reveal" style="text-align: center;">Meet Our Instructors</h2>
+    <p class="section-subtitle reveal" style="text-align: center;">Learn from passionate, experienced artists</p>
+
+    <div class="instructors-grid">
+        <div class="instructor-card reveal">
+            <div class="instructor-image">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400" alt="Elena Voss">
+            </div>
+            <div class="instructor-info">
+                <h3 class="instructor-name">Elena Voss</h3>
+                <p class="instructor-role">Lead Instructor - Oil Painting</p>
+            </div>
+        </div>
+        <div class="instructor-card reveal">
+            <div class="instructor-image">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="Marcus Chen">
+            </div>
+            <div class="instructor-info">
+                <h3 class="instructor-name">Marcus Chen</h3>
+                <p class="instructor-role">Watercolor Specialist</p>
+            </div>
+        </div>
+        <div class="instructor-card reveal">
+            <div class="instructor-image">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400" alt="Sarah Williams">
+            </div>
+            <div class="instructor-info">
+                <h3 class="instructor-name">Sarah Williams</h3>
+                <p class="instructor-role">Pencil Drawing Expert</p>
+            </div>
+        </div>
+        <div class="instructor-card reveal">
+            <div class="instructor-image">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400" alt="David Park">
+            </div>
+            <div class="instructor-info">
+                <h3 class="instructor-name">David Park</h3>
+                <p class="instructor-role">Portrait Master</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials-about">
+    <h2 class="section-title reveal" style="text-align: center;">Student Stories</h2>
+    <p class="section-subtitle reveal" style="text-align: center;">Hear from our community of artists</p>
+
+    <div class="testimonials-container" style="max-width: 800px; margin: 3rem auto 0;">
+        {% for testimonial in testimonials %}
+        <div class="reveal" style="background: var(--card-bg); border-radius: 18px; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(60, 40, 20, 0.15);">
+            <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-style: italic; color: var(--card-text); margin-bottom: 1rem; line-height: 1.6;">"{{ testimonial.quote }}"</p>
+            <p style="font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--card-text);">{{ testimonial.student_name }}</p>
+            <p style="font-size: 0.75rem; color: rgba(44, 24, 16, 0.6); margin-top: 0.25rem;">{{ testimonial.course }}</p>
+        </div>
+        {% empty %}
+        <div class="reveal" style="background: var(--card-bg); border-radius: 18px; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(60, 40, 20, 0.15);">
+            <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-style: italic; color: var(--card-text); margin-bottom: 1rem;">"The structured approach to learning realistic painting completely transformed my artistic journey. I went from complete beginner to selling my artwork in just 6 months."</p>
+            <p style="font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 500;">Sarah Mitchell</p>
+            <p style="font-size: 0.75rem; color: rgba(44, 24, 16, 0.6); margin-top: 0.25rem;">Oil Painting Fundamentals</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
