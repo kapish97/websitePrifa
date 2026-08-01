@@ -93,7 +93,12 @@ class StudentOfTheMonth(models.Model):
 
 
 def _course_interest_choices():
-    choices = [(c.title, c.title) for c in Course.objects.filter(is_active=True).order_by('display_order', 'title')]
+    # Django evaluates model field choices during its system checks, which run
+    # before migrations on a fresh database (no tables yet) - fail gracefully.
+    try:
+        choices = [(c.title, c.title) for c in Course.objects.filter(is_active=True).order_by('display_order', 'title')]
+    except Exception:
+        choices = []
     choices.append(('not_sure', 'Not Sure Yet'))
     return choices
 

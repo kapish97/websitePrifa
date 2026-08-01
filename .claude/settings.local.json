@@ -36,7 +36,13 @@
       "Bash(powershell -Command \"Stop-Process -Id 10856,3696 -Force -ErrorAction SilentlyContinue\")",
       "Bash(./venv/Scripts/python -m pip install gunicorn whitenoise dj-database-url psycopg2-binary django-storages boto3 --quiet)",
       "Bash(./venv/Scripts/python manage.py collectstatic --noinput)",
-      "Bash(DEBUG=False ./venv/Scripts/python manage.py check --deploy)"
+      "Bash(DEBUG=False ./venv/Scripts/python manage.py check --deploy)",
+      "Bash(./venv/Scripts/python -c \"from django.core.management.utils import get_random_secret_key; print\\(get_random_secret_key\\(\\)\\)\")",
+      "Bash(cp db.sqlite3 db.sqlite3.backup)",
+      "Bash(rm db.sqlite3)",
+      "Bash(./venv/Scripts/python manage.py migrate --noinput)",
+      "Bash(rm -f db.sqlite3.backup)",
+      "Bash(mv db.sqlite3.backup db.sqlite3)"
     ]
   }
 }
