@@ -8,7 +8,7 @@ from django.db.models import Count
 from django.core.paginator import Paginator
 from .models import (
     PageContent, Course, GalleryImage, StudentOfTheMonth,
-    Lead, ContactInfo, CarouselImage, AboutContent, Testimonial
+    Lead, ContactInfo, CarouselImage, AboutContent, Testimonial, Instructor
 )
 
 
@@ -51,10 +51,12 @@ def about_view(request):
     """About Us page."""
     about_sections = AboutContent.objects.all()
     testimonials = Testimonial.objects.filter(is_active=True)
+    instructors = Instructor.objects.filter(is_active=True)
 
     context = {
         'about_sections': about_sections,
         'testimonials': testimonials,
+        'instructors': instructors,
     }
     return render(request, 'main/about.html', context)
 
@@ -452,6 +454,47 @@ def manage_carousel_view(request):
         'images': images,
     }
     return render(request, 'main/admin/carousel.html', context)
+
+
+@login_required
+def manage_instructors_view(request):
+    """Manage instructors."""
+    if not request.user.is_staff:
+        return redirect('home')
+
+    instructors = Instructor.objects.all()
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'delete':
+            instructor_id = request.POST.get('instructor_id')
+            instructor = get_object_or_404(Instructor, id=instructor_id)
+            instructor.delete()
+            messages.success(request, 'Instructor deleted.')
+            return redirect('manage_instructors')
+
+        elif action == 'add' or action == 'edit':
+            instructor_id = request.POST.get('instructor_id')
+            instructor = get_object_or_404(Instructor, id=instructor_id) if instructor_id else Instructor()
+
+            instructor.name = request.POST.get('name', '')
+            instructor.role = request.POST.get('role', '')
+            instructor.bio = request.POST.get('bio', '')
+            instructor.is_active = request.POST.get('is_active') == 'on'
+            instructor.display_order = request.POST.get('display_order', 0)
+
+            if 'photo' in request.FILES:
+                instructor.photo = request.FILES['photo']
+
+            instructor.save()
+            messages.success(request, f'Instructor {"updated" if instructor_id else "added"}.')
+            return redirect('manage_instructors')
+
+    context = {
+        'instructors': instructors,
+    }
+    return render(request, 'main/admin/instructors.html', context)
 
 
 @login_required

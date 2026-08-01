@@ -185,6 +185,22 @@ class AboutContent(models.Model):
         return self.section_title
 
 
+class Instructor(models.Model):
+    name = models.CharField(max_length=200)
+    role = models.CharField(max_length=200, help_text="e.g., Lead Instructor - Oil Painting")
+    photo = models.ImageField(upload_to='instructors/', blank=True)
+    bio = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        return self.name
+
+
 class Testimonial(models.Model):
     student_name = models.CharField(max_length=200)
     course = models.CharField(max_length=200)

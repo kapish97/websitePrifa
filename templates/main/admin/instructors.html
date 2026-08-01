@@ -1,0 +1,162 @@
+{% extends 'main/admin/base_admin.html' %}
+
+{% block admin_title %}Manage Instructors{% endblock %}
+{% block page_title %}Manage Instructors{% endblock %}
+
+{% block admin_content %}
+<div class="content-card">
+    <div class="content-card-header">
+        <h2>Instructors</h2>
+        <button class="btn-sm btn-success" onclick="openModal('addModal')">+ Add Instructor</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for instructor in instructors %}
+            <tr>
+                <td>
+                    {% if instructor.photo %}
+                    <img src="{{ instructor.photo.url }}" alt="" class="thumbnail" style="border-radius: 50%;">
+                    {% else %}
+                    <div class="thumbnail" style="border-radius: 50%; background: rgba(44,24,16,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: rgba(44,24,16,0.4);">—</div>
+                    {% endif %}
+                </td>
+                <td><strong>{{ instructor.name }}</strong></td>
+                <td>{{ instructor.role }}</td>
+                <td>
+                    {% if instructor.is_active %}
+                    <span class="badge badge-active">Active</span>
+                    {% else %}
+                    <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="action-btn edit" onclick="editInstructor({{ instructor.id }}, '{{ instructor.name|escapejs }}', '{{ instructor.role|escapejs }}', '{{ instructor.bio|escapejs }}', {{ instructor.is_active|yesno:'true,false' }}, {{ instructor.display_order }})">Edit</button>
+                        <form method="post" style="display: inline;" onsubmit="return confirm('Delete this instructor?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="instructor_id" value="{{ instructor.id }}">
+                            <button type="submit" class="action-btn delete">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: rgba(44,24,16,0.5); padding: 3rem;">
+                    <p>No instructors yet.</p>
+                    <button class="btn-sm btn-success" style="margin-top: 1rem;" onclick="openModal('addModal')">Add First Instructor</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Instructor</h3>
+            <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <input type="text" name="role" required placeholder="e.g., Lead Instructor - Oil Painting">
+            </div>
+            <div class="form-group">
+                <label>Bio (optional)</label>
+                <textarea name="bio" rows="4" placeholder="Short bio..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Display Order</label>
+                <input type="number" name="display_order" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Photo (optional)</label>
+                <input type="file" name="photo" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_active" id="add_is_active" checked>
+                <label for="add_is_active" style="margin: 0;">Active</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('addModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Add Instructor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Instructor</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="instructor_id" id="editInstructorId">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="name" id="editName" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <input type="text" name="role" id="editRole" required>
+            </div>
+            <div class="form-group">
+                <label>Bio (optional)</label>
+                <textarea name="bio" id="editBio" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Display Order</label>
+                <input type="number" name="display_order" id="editOrder" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Photo (leave empty to keep current)</label>
+                <input type="file" name="photo" accept="image/*">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" name="is_active" id="editIsActive">
+                <label for="editIsActive" style="margin: 0;">Active</label>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-sm" style="background: rgba(44,24,16,0.2); color: #2C1810;" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-sm btn-success">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editInstructor(id, name, role, bio, isActive, order) {
+        document.getElementById('editInstructorId').value = id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editRole').value = role;
+        document.getElementById('editBio').value = bio;
+        document.getElementById('editOrder').value = order;
+        document.getElementById('editIsActive').checked = isActive;
+        openModal('editModal');
+    }
+</script>
+{% endblock %}

@@ -27,5 +27,6 @@ urlpatterns = [
     path('admin/students/', views.manage_students_view, name='manage_students'),
     path('admin/carousel/', views.manage_carousel_view, name='manage_carousel'),
     path('admin/testimonials/', views.manage_testimonials_view, name='manage_testimonials'),
+    path('admin/instructors/', views.manage_instructors_view, name='manage_instructors'),
     path('admin/contact/', views.manage_contact_view, name='manage_contact'),
 ]

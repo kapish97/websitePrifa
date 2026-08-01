@@ -284,50 +284,31 @@
     </div>
 </section>
 
+{% if instructors %}
 <!-- Instructors -->
 <section class="instructors-section">
     <h2 class="section-title reveal" style="text-align: center;">Meet Our Top Instructors</h2>
     <p class="section-subtitle reveal" style="text-align: center;">Learn from passionate, experienced artists</p>
 
     <div class="instructors-grid">
+        {% for instructor in instructors %}
         <div class="instructor-card reveal">
             <div class="instructor-image">
-                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400" alt="Elena Voss">
+                {% if instructor.photo %}
+                <img src="{{ instructor.photo.url }}" alt="{{ instructor.name }}">
+                {% else %}
+                <div style="width: 100%; height: 100%; background: rgba(44,24,16,0.1); display: flex; align-items: center; justify-content: center; color: rgba(44,24,16,0.4); font-family: 'Cormorant Garamond', serif; font-size: 2rem;">{{ instructor.name|first }}</div>
+                {% endif %}
             </div>
             <div class="instructor-info">
-                <h3 class="instructor-name">Elena Voss</h3>
-                <p class="instructor-role">Lead Instructor - Oil Painting</p>
+                <h3 class="instructor-name">{{ instructor.name }}</h3>
+                <p class="instructor-role">{{ instructor.role }}</p>
             </div>
         </div>
-        <div class="instructor-card reveal">
-            <div class="instructor-image">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="Marcus Chen">
-            </div>
-            <div class="instructor-info">
-                <h3 class="instructor-name">Marcus Chen</h3>
-                <p class="instructor-role">Watercolor Specialist</p>
-            </div>
-        </div>
-        <div class="instructor-card reveal">
-            <div class="instructor-image">
-                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400" alt="Sarah Williams">
-            </div>
-            <div class="instructor-info">
-                <h3 class="instructor-name">Sarah Williams</h3>
-                <p class="instructor-role">Pencil Drawing Expert</p>
-            </div>
-        </div>
-        <div class="instructor-card reveal">
-            <div class="instructor-image">
-                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400" alt="David Park">
-            </div>
-            <div class="instructor-info">
-                <h3 class="instructor-name">David Park</h3>
-                <p class="instructor-role">Portrait Master</p>
-            </div>
-        </div>
+        {% endfor %}
     </div>
 </section>
+{% endif %}
 
 <!-- Testimonials -->
 <section class="testimonials-about">
