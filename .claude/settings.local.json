@@ -10,7 +10,13 @@
       "Bash(./venv/Scripts/python -m pip list)",
       "Bash(./venv/Scripts/python manage.py check)",
       "Bash(./venv/Scripts/python manage.py runserver 8000 --noreload)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://127.0.0.1:8000/)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://127.0.0.1:8000/)",
+      "Bash(gh auth *)",
+      "PowerShell(gh *)",
+      "Bash(git config *)",
+      "Bash(cmdkey /list)",
+      "Bash(curl *)",
+      "WebFetch(domain:github.com)"
     ]
   }
 }
