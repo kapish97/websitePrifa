@@ -20,15 +20,16 @@ class PageContent(models.Model):
 
 
 class Course(models.Model):
-    MEDIUM_CHOICES = [
-        ('oil', 'Oil Painting'),
-        ('watercolor', 'Watercolor'),
-        ('pencil', 'Pencil Drawing'),
+    CATEGORY_CHOICES = [
+        ('masters', "Master's"),
+        ('bachelors', "Bachelor's"),
+        ('diploma', 'Diploma'),
+        ('certificate', 'Certificate Course'),
     ]
 
     title = models.CharField(max_length=200)
     slug = models.SlugField(unique=True)
-    medium = models.CharField(max_length=20, choices=MEDIUM_CHOICES)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
     description = models.TextField()
     syllabus = models.TextField(help_text="Markdown-supported syllabus", blank=True)
     duration_weeks = models.PositiveIntegerField()

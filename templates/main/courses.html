@@ -256,10 +256,11 @@
 </section>
 
 <div class="courses-filters">
-    <a href="{% url 'courses' %}" class="filter-btn {% if not active_medium %}active{% endif %}">All Courses</a>
-    <a href="{% url 'courses' %}?medium=oil" class="filter-btn {% if active_medium == 'oil' %}active{% endif %}">Oil Painting</a>
-    <a href="{% url 'courses' %}?medium=watercolor" class="filter-btn {% if active_medium == 'watercolor' %}active{% endif %}">Watercolor</a>
-    <a href="{% url 'courses' %}?medium=pencil" class="filter-btn {% if active_medium == 'pencil' %}active{% endif %}">Pencil Drawing</a>
+    <a href="{% url 'courses' %}" class="filter-btn {% if not active_category %}active{% endif %}">All Courses</a>
+    <a href="{% url 'courses' %}?category=masters" class="filter-btn {% if active_category == 'masters' %}active{% endif %}">Master's</a>
+    <a href="{% url 'courses' %}?category=bachelors" class="filter-btn {% if active_category == 'bachelors' %}active{% endif %}">Bachelor's</a>
+    <a href="{% url 'courses' %}?category=diploma" class="filter-btn {% if active_category == 'diploma' %}active{% endif %}">Diploma</a>
+    <a href="{% url 'courses' %}?category=certificate" class="filter-btn {% if active_category == 'certificate' %}active{% endif %}">Certificate Course</a>
 </div>
 
 <section class="courses-main">
@@ -279,7 +280,7 @@
             </div>
             <div class="course-detail-meta">
                 <span>{{ course.duration_weeks }} Weeks</span>
-                <span>{{ course.get_medium_display }}</span>
+                <span>{{ course.get_category_display }}</span>
             </div>
             <p class="course-detail-desc">{{ course.description }}</p>
             {% if course.syllabus %}

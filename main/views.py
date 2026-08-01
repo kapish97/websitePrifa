@@ -114,16 +114,16 @@ def gallery_view(request):
 
 def courses_view(request):
     """Courses offered page."""
-    medium = request.GET.get('medium', '')
+    category = request.GET.get('category', '')
 
-    if medium:
-        courses = Course.objects.filter(medium=medium, is_active=True)
+    if category:
+        courses = Course.objects.filter(category=category, is_active=True)
     else:
         courses = Course.objects.filter(is_active=True)
 
     context = {
         'courses': courses,
-        'active_medium': medium,
+        'active_category': category,
     }
     return render(request, 'main/courses.html', context)
 
@@ -267,7 +267,7 @@ def manage_courses_view(request):
 
             course.title = request.POST.get('title', '')
             course.slug = request.POST.get('slug', '')
-            course.medium = request.POST.get('medium', 'oil')
+            course.category = request.POST.get('category', 'certificate')
             course.description = request.POST.get('description', '')
             course.syllabus = request.POST.get('syllabus', '')
             course.duration_weeks = request.POST.get('duration_weeks', 4)

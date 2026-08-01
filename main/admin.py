@@ -18,8 +18,8 @@ class PageContentAdmin(admin.ModelAdmin):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ['title', 'medium', 'duration_weeks', 'price', 'is_active']
-    list_filter = ['medium', 'is_active']
+    list_display = ['title', 'category', 'duration_weeks', 'price', 'is_active']
+    list_filter = ['category', 'is_active']
     search_fields = ['title', 'description']
     prepopulated_fields = {'slug': ('title',)}
 
