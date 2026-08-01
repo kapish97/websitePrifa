@@ -214,6 +214,10 @@
         <div class="about-image">
             <img src="{{ section.image.url }}" alt="{{ section.section_title }}">
         </div>
+        {% elif section.random_image %}
+        <div class="about-image">
+            <img src="{{ section.random_image.image.url }}" alt="{{ section.section_title }}">
+        </div>
         {% else %}
         <div class="about-image">
             <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800" alt="Art Studio">
@@ -233,7 +237,11 @@
             <p>We don't believe in a rigid, one-size-fits-all way of teaching. Instead, we meet you where you are. Here, you will find a vibrant, cheering community that celebrates your progress and supports you when the creative process feels challenging. </p>
         </div>
         <div class="about-image">
+            {% if empty_about_images.0 %}
+            <img src="{{ empty_about_images.0.image.url }}" alt="Art Studio">
+            {% else %}
             <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800" alt="Art Studio">
+            {% endif %}
         </div>
     </div>
 
@@ -247,7 +255,11 @@
             </ul>
         </div>
         <div class="about-image">
+            {% if empty_about_images.1 %}
+            <img src="{{ empty_about_images.1.image.url }}" alt="Teaching">
+            {% else %}
             <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800" alt="Teaching">
+            {% endif %}
         </div>
     </div>
 
@@ -258,7 +270,11 @@
             <p>Unlike crowded institutions, PRIFA is a warm, intimate creative home. We provide personalized mentorship and a safe, judgment-free space to help you grow at your exact pace. Whether you are a curious beginner or an advancing professional, we nurture your well-being just as much as your technique. You aren’t just taking a class-you are joining a family that wants to see your imagination bloom.</p>
         </div>
         <div class="about-image">
+            {% if empty_about_images.2 %}
+            <img src="{{ empty_about_images.2.image.url }}" alt="Artwork">
+            {% else %}
             <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800" alt="Artwork">
+            {% endif %}
         </div>
     </div>
 </div>

@@ -56,12 +56,24 @@ def home_view(request):
 
 def about_view(request):
     """About Us page."""
-    about_sections = AboutContent.objects.all()
+    about_sections = list(AboutContent.objects.all())
     testimonials = Testimonial.objects.filter(is_active=True)
     instructors = Instructor.objects.filter(is_active=True)
 
+    # Fill in a random gallery photo for any section without its own image,
+    # and for the default fallback content, so images vary on each page load.
+    gallery_pool = list(GalleryImage.objects.all())
+    if gallery_pool:
+        for section in about_sections:
+            if not section.image:
+                section.random_image = random.choice(gallery_pool)
+        empty_about_images = random.sample(gallery_pool, min(3, len(gallery_pool)))
+    else:
+        empty_about_images = []
+
     context = {
         'about_sections': about_sections,
+        'empty_about_images': empty_about_images,
         'testimonials': testimonials,
         'instructors': instructors,
     }
