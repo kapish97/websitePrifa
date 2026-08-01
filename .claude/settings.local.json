@@ -8,7 +8,9 @@
       "Bash(./venv/Scripts/python -m pip install --upgrade pip --quiet)",
       "Bash(./venv/Scripts/python -m pip install Django==5.2.15 Pillow python-decouple --quiet)",
       "Bash(./venv/Scripts/python -m pip list)",
-      "Bash(./venv/Scripts/python manage.py check)"
+      "Bash(./venv/Scripts/python manage.py check)",
+      "Bash(./venv/Scripts/python manage.py runserver 8000 --noreload)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://127.0.0.1:8000/)"
     ]
   }
 }
