@@ -145,7 +145,11 @@ ADMIN_EMAIL=<the inbox that should receive lead notifications>
 
 ### 5. First deploy — migrate data
 
-Railway runs `release: python manage.py migrate --noinput && python manage.py collectstatic --noinput` automatically before each deploy (see `Procfile`). After the first successful deploy, create a superuser by running (via Railway's shell/CLI):
+In your Railway service → **Settings → Deploy**, set:
+- **Pre-Deploy Command**: `python manage.py migrate --noinput && python manage.py collectstatic --noinput`
+- **Custom Start Command**: `gunicorn artacademy.wsgi --bind 0.0.0.0:$PORT`
+
+(Railway's Procfile parsing doesn't reliably treat `release:` as a pre-deploy hook the way Heroku does, so these are set explicitly in the dashboard instead — the `Procfile` only defines the `web:` process now.) After the first successful deploy, create a superuser by running (via Railway's shell/CLI):
 
 ```bash
 railway run python manage.py createsuperuser
