@@ -521,6 +521,11 @@
             </li>
             <li><a href="{% url 'courses' %}">Courses</a></li>
             <li><a href="{% url 'contact' %}">Contact Us</a></li>
+            {% if user.is_authenticated and user.is_staff %}
+            <li><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+            {% else %}
+            <li><a href="{% url 'admin_login' %}">Login</a></li>
+            {% endif %}
         </ul>
     </nav>
 
