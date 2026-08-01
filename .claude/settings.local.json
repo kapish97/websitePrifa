@@ -32,7 +32,8 @@
       "Bash(powershell -Command 'Get-CimInstance Win32_Process -Filter \"name='\\\\''python.exe'\\\\''\" | Where-Object { $_.CommandLine -like '\\\\''*runserver*'\\\\'' } | Select-Object ProcessId | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }')",
       "Bash(powershell -Command \"Stop-Process -Id 17948,18180 -Force -ErrorAction SilentlyContinue\")",
       "Bash(powershell -Command \"Stop-Process -Id 2144,10888 -Force -ErrorAction SilentlyContinue\")",
-      "Bash(powershell -Command 'Get-CimInstance Win32_Process -Filter \"name='\\\\''python.exe'\\\\''\" | Where-Object { $_.CommandLine -like '\\\\''*runserver*'\\\\'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }')"
+      "Bash(powershell -Command 'Get-CimInstance Win32_Process -Filter \"name='\\\\''python.exe'\\\\''\" | Where-Object { $_.CommandLine -like '\\\\''*runserver*'\\\\'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }')",
+      "Bash(powershell -Command \"Stop-Process -Id 10856,3696 -Force -ErrorAction SilentlyContinue\")"
     ]
   }
 }
