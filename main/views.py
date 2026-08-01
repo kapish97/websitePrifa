@@ -1,3 +1,5 @@
+import random
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -36,6 +38,10 @@ def home_view(request):
     # Get contact info for WhatsApp
     contact_info = ContactInfo.objects.first()
 
+    # Pick a random gallery image for the lead form section, changes on every page load
+    gallery_pool = list(GalleryImage.objects.all())
+    lead_image = random.choice(gallery_pool) if gallery_pool else None
+
     context = {
         'carousel_images': carousel_images,
         'courses': courses,
@@ -43,6 +49,7 @@ def home_view(request):
         'featured_gallery': featured_gallery,
         'testimonials': testimonials,
         'contact_info': contact_info,
+        'lead_image': lead_image,
     }
     return render(request, 'main/home.html', context)
 

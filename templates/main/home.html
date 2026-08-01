@@ -1027,7 +1027,11 @@
         </div>
 
         <div class="lead-image reveal">
+            {% if lead_image %}
+            <img src="{{ lead_image.image.url }}" alt="{{ lead_image.title }}">
+            {% else %}
             <img src="{% static 'images/painting-closeup.jpg' %}" alt="Art Studio">
+            {% endif %}
         </div>
     </div>
 </section>
