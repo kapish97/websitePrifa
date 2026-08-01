@@ -567,71 +567,6 @@
         object-fit: cover;
     }
 
-    /* ===== FOOTER ===== */
-    .footer {
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-        padding: 4rem 4vw 2rem;
-    }
-
-    .footer-grid {
-        display: grid;
-        grid-template-columns: 1.5fr 1fr 1fr;
-        gap: 3rem;
-        max-width: 1200px;
-        margin: 0 auto 3rem;
-    }
-
-    .footer-brand {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-
-    .footer-desc {
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        line-height: 1.7;
-    }
-
-    .footer-links h4 {
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 0.75rem;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--accent);
-        margin-bottom: 1rem;
-    }
-
-    .footer-links ul {
-        list-style: none;
-    }
-
-    .footer-links li {
-        margin-bottom: 0.6rem;
-    }
-
-    .footer-links a {
-        color: var(--text-secondary);
-        text-decoration: none;
-        font-size: 0.9rem;
-        transition: color 0.3s ease;
-    }
-
-    .footer-links a:hover {
-        color: var(--text-primary);
-    }
-
-    .footer-bottom {
-        border-top: 1px solid rgba(247, 242, 234, 0.15);
-        padding-top: 1.5rem;
-        text-align: center;
-        font-size: 0.8rem;
-        color: var(--text-secondary);
-    }
-
     /* ===== ANIMATED SECTION BACKGROUNDS ===== */
     .workshop-section {
         background: linear-gradient(180deg, var(--bg-primary) 0%, #B8A694 100%);
@@ -672,11 +607,6 @@
 
         .lead-image {
             display: none;
-        }
-
-        .footer-grid {
-            grid-template-columns: 1fr;
-            text-align: center;
         }
 
         .courses-grid {
@@ -1035,44 +965,6 @@
         </div>
     </div>
 </section>
-
-<!-- ===== FOOTER ===== -->
-<footer class="footer">
-    <div class="footer-grid">
-        <div>
-            <div class="footer-brand">Realistic Art Academy</div>
-            <p class="footer-desc">Online courses in realistic painting. Learn composition, color mixing, and brushwork through structured lessons and personal feedback.</p>
-        </div>
-        <div class="footer-links">
-            <h4>Quick Links</h4>
-            <ul>
-                <li><a href="{% url 'home' %}">Home</a></li>
-                <li><a href="{% url 'about' %}">About Us</a></li>
-                <li><a href="{% url 'courses' %}">Courses</a></li>
-                <li><a href="{% url 'gallery' %}">Gallery</a></li>
-                <li><a href="{% url 'contact' %}">Contact</a></li>
-            </ul>
-        </div>
-        <div class="footer-links">
-            <h4>Contact</h4>
-            <ul>
-                {% if contact_info %}
-                <li><a href="mailto:{{ contact_info.email }}">{{ contact_info.email }}</a></li>
-                <li><a href="tel:{{ contact_info.phone }}">{{ contact_info.phone }}</a></li>
-                {% if contact_info.instagram %}<li><a href="{{ contact_info.instagram }}" target="_blank">Instagram</a></li>{% endif %}
-                {% if contact_info.youtube %}<li><a href="{{ contact_info.youtube }}" target="_blank">YouTube</a></li>{% endif %}
-                {% if contact_info.pinterest %}<li><a href="{{ contact_info.pinterest }}" target="_blank">Pinterest</a></li>{% endif %}
-                {% else %}
-                <li><a href="mailto:info@artacademy.com">info@artacademy.com</a></li>
-                <li><a href="tel:+911234567890">+91 1234567890</a></li>
-                {% endif %}
-            </ul>
-        </div>
-    </div>
-    <div class="footer-bottom">
-        <p>&copy; 2026 Realistic Art Academy. All rights reserved.</p>
-    </div>
-</footer>
 {% endblock %}
 
 {% block extra_js %}
