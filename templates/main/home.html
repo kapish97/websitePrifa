@@ -992,7 +992,7 @@
 <section class="lead-section">
     <div class="lead-container">
         <div class="lead-form-wrapper reveal">
-            <h2 class="lead-form-title">Start Your Studio</h2>
+            <h2 class="lead-form-title">Start Your Journey</h2>
             <p class="lead-form-subtitle">Clear lessons. Real results. Paint on your schedule.</p>
 
             <form method="post" action="{% url 'contact' %}">
@@ -1013,9 +1013,9 @@
                     <label for="lead_course">Interested Course</label>
                     <select id="lead_course" name="course_interest" required>
                         <option value="">Select a course</option>
-                        <option value="oil">Oil Painting</option>
-                        <option value="watercolor">Watercolor</option>
-                        <option value="pencil">Pencil Drawing</option>
+                        {% for course in lead_form_courses %}
+                        <option value="{{ course.title }}">{{ course.title }}</option>
+                        {% endfor %}
                         <option value="not_sure">Not Sure Yet</option>
                     </select>
                 </div>
@@ -1023,8 +1023,7 @@
                     <label for="lead_message">Message (Optional)</label>
                     <textarea id="lead_message" name="message" rows="3" placeholder="Tell us about your goals..."></textarea>
                 </div>
-                <button type="submit" class="btn-primary" style="width: 100%;">Create My Account</button>
-                <p style="text-align: center; font-size: 0.8rem; color: rgba(44, 24, 16, 0.6); margin-top: 1rem;">Cancel anytime. 14-day satisfaction guarantee.</p>
+                <button type="submit" class="btn-primary" style="width: 100%;">Contact Us</button>
             </form>
         </div>
 

@@ -176,9 +176,9 @@
                     <label for="contact_course">Interested Course</label>
                     <select id="contact_course" name="course_interest">
                         <option value="">Select a course (optional)</option>
-                        <option value="oil">Oil Painting</option>
-                        <option value="watercolor">Watercolor</option>
-                        <option value="pencil">Pencil Drawing</option>
+                        {% for course in lead_form_courses %}
+                        <option value="{{ course.title }}">{{ course.title }}</option>
+                        {% endfor %}
                         <option value="not_sure">Not Sure Yet</option>
                     </select>
                 </div>

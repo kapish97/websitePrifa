@@ -92,18 +92,17 @@ class StudentOfTheMonth(models.Model):
         return f"{self.student_name} - {self.month.strftime('%B %Y')}"
 
 
-class Lead(models.Model):
-    COURSE_CHOICES = [
-        ('oil', 'Oil Painting'),
-        ('watercolor', 'Watercolor'),
-        ('pencil', 'Pencil Drawing'),
-        ('not_sure', 'Not Sure Yet'),
-    ]
+def _course_interest_choices():
+    choices = [(c.title, c.title) for c in Course.objects.filter(is_active=True).order_by('display_order', 'title')]
+    choices.append(('not_sure', 'Not Sure Yet'))
+    return choices
 
+
+class Lead(models.Model):
     name = models.CharField(max_length=200)
     email = models.EmailField()
     phone = models.CharField(max_length=20, blank=True)
-    course_interest = models.CharField(max_length=20, choices=COURSE_CHOICES)
+    course_interest = models.CharField(max_length=200, choices=_course_interest_choices)
     message = models.TextField(blank=True)
     source = models.CharField(max_length=50, default='website')
     created_at = models.DateTimeField(auto_now_add=True)
