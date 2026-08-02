@@ -84,15 +84,26 @@
         position: relative;
         border-radius: 24px;
         overflow: hidden;
-        box-shadow: 0 25px 80px rgba(60, 40, 20, 0.3);
+        box-shadow: 0 25px 80px rgba(60, 40, 20, 0.35);
         aspect-ratio: 4/3;
+        border: 1px solid rgba(233, 196, 106, 0.3);
+    }
+
+    .carousel-container::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 24px;
+        box-shadow: inset 0 0 0 1px rgba(247, 242, 234, 0.12);
+        pointer-events: none;
+        z-index: 3;
     }
 
     .carousel-slide {
         position: absolute;
         inset: 0;
         opacity: 0;
-        transition: opacity 1s ease;
+        transition: opacity 1.2s ease;
     }
 
     .carousel-slide.active {
@@ -103,6 +114,16 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transform: scale(1);
+    }
+
+    .carousel-slide.active img {
+        animation: kenBurns 6.5s ease-out forwards;
+    }
+
+    @keyframes kenBurns {
+        from { transform: scale(1); }
+        to { transform: scale(1.1); }
     }
 
     .carousel-caption {
@@ -110,9 +131,18 @@
         bottom: 0;
         left: 0;
         right: 0;
-        padding: 2rem;
-        background: linear-gradient(transparent, rgba(44, 24, 16, 0.8));
+        padding: 2.25rem 2rem 2rem;
+        background: linear-gradient(transparent, rgba(44, 24, 16, 0.85));
         color: var(--text-primary);
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.6s ease 0.25s, transform 0.6s ease 0.25s;
+        z-index: 2;
+    }
+
+    .carousel-slide.active .carousel-caption {
+        opacity: 1;
+        transform: translateY(0);
     }
 
     .carousel-caption h3 {
@@ -123,6 +153,65 @@
     .carousel-caption p {
         font-size: 0.85rem;
         opacity: 0.8;
+    }
+
+    .carousel-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(247, 242, 234, 0.85);
+        backdrop-filter: blur(6px);
+        color: var(--card-text);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 24px rgba(60, 40, 20, 0.3);
+        transition: background 0.3s ease, transform 0.3s ease, color 0.3s ease;
+        z-index: 4;
+    }
+
+    .carousel-arrow:hover {
+        background: var(--accent);
+        transform: translateY(-50%) scale(1.08);
+    }
+
+    .carousel-arrow.prev { left: 14px; }
+    .carousel-arrow.next { right: 14px; }
+
+    .carousel-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: rgba(247, 242, 234, 0.25);
+        z-index: 3;
+    }
+
+    .carousel-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+    }
+
+    .carousel-progress-bar.animating {
+        animation: progressFill 5s linear forwards;
+    }
+
+    .carousel-progress-bar.paused {
+        animation-play-state: paused;
+    }
+
+    @keyframes progressFill {
+        from { width: 0%; }
+        to { width: 100%; }
     }
 
     .carousel-nav {
@@ -140,6 +229,10 @@
         border: none;
         cursor: pointer;
         transition: all 0.3s ease;
+    }
+
+    .carousel-dot:hover {
+        background: rgba(44, 24, 16, 0.45);
     }
 
     .carousel-dot.active {
@@ -592,6 +685,20 @@
             max-width: 100%;
         }
 
+        .carousel-arrow {
+            width: 34px;
+            height: 34px;
+            font-size: 1.1rem;
+        }
+
+        .carousel-caption {
+            padding: 1.5rem 1.25rem 1.25rem;
+        }
+
+        .carousel-caption h3 {
+            font-size: 1.2rem;
+        }
+
         .student-card {
             flex-direction: column;
             text-align: center;
@@ -656,10 +763,13 @@
                 </div>
             </div>
             {% endfor %}
+            <button class="carousel-arrow prev" onclick="prevSlide()" aria-label="Previous slide">&#8249;</button>
+            <button class="carousel-arrow next" onclick="nextSlideManual()" aria-label="Next slide">&#8250;</button>
+            <div class="carousel-progress"><div class="carousel-progress-bar" id="carouselProgressBar"></div></div>
         </div>
         <div class="carousel-nav">
             {% for image in carousel_images %}
-            <button class="carousel-dot {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})"></button>
+            <button class="carousel-dot {% if forloop.first %}active{% endif %}" onclick="goToSlideManual({{ forloop.counter0 }})"></button>
             {% empty %}
             <button class="carousel-dot active"></button>
             {% endfor %}
@@ -974,6 +1084,11 @@
     let currentSlide = 0;
     const slides = document.querySelectorAll('.carousel-slide');
     const dots = document.querySelectorAll('.carousel-dot');
+    const progressBar = document.getElementById('carouselProgressBar');
+    const heroCarouselEl = document.getElementById('heroCarousel');
+    const CAROUSEL_INTERVAL = 5000;
+    let carouselTimer = null;
+    let carouselPaused = false;
 
     function goToSlide(index) {
         slides.forEach((slide, i) => {
@@ -983,15 +1098,66 @@
             dot.classList.toggle('active', i === index);
         });
         currentSlide = index;
+        restartProgress();
     }
 
     function nextSlide() {
-        const next = (currentSlide + 1) % slides.length;
-        goToSlide(next);
+        if (carouselPaused) return;
+        goToSlide((currentSlide + 1) % slides.length);
+    }
+
+    function prevSlide() {
+        goToSlide((currentSlide - 1 + slides.length) % slides.length);
+        resetAutoplay();
+    }
+
+    function nextSlideManual() {
+        goToSlide((currentSlide + 1) % slides.length);
+        resetAutoplay();
+    }
+
+    function goToSlideManual(index) {
+        goToSlide(index);
+        resetAutoplay();
+    }
+
+    function restartProgress() {
+        if (!progressBar || slides.length < 2) return;
+        progressBar.classList.remove('animating');
+        void progressBar.offsetWidth;
+        progressBar.classList.add('animating');
+    }
+
+    function resetAutoplay() {
+        if (carouselTimer) clearInterval(carouselTimer);
+        if (slides.length > 1) {
+            carouselTimer = setInterval(nextSlide, CAROUSEL_INTERVAL);
+        }
     }
 
     if (slides.length > 1) {
-        setInterval(nextSlide, 5000);
+        resetAutoplay();
+        restartProgress();
+
+        heroCarouselEl.addEventListener('mouseenter', () => {
+            carouselPaused = true;
+            if (progressBar) progressBar.classList.add('paused');
+        });
+        heroCarouselEl.addEventListener('mouseleave', () => {
+            carouselPaused = false;
+            if (progressBar) progressBar.classList.remove('paused');
+        });
+
+        let touchStartX = 0;
+        heroCarouselEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        heroCarouselEl.addEventListener('touchend', (e) => {
+            const delta = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(delta) > 40) {
+                delta < 0 ? nextSlideManual() : prevSlide();
+            }
+        }, { passive: true });
     }
 
     // Testimonials Carousel
